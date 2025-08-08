@@ -3,15 +3,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { WeeklyTrendsChart } from "./weekly-trends-chart";
 import { CheckInCard } from "./check-in-card";
-import { Calendar } from "@/components/ui/calendar";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import Image from "next/image";
 import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "../ui/skeleton";
 import React, { useState } from "react";
 import { textToSpeech } from "@/ai/flows/text-to-speech";
-import { Volume2, BookOpen, UserCheck, BarChart3, CalendarClock } from "lucide-react";
+import { Volume2, BookOpen, UserCheck, BarChart3, CalendarClock, Wind, BrainCircuit, LoaderCircle } from "lucide-react";
 import { QuickStatCard } from "./quick-stat-card";
 import { EmotionStatusCard } from "./emotion-status-card";
 import { AcademicPerformanceChart } from "./academic-performance-chart";
@@ -25,10 +23,13 @@ export function StudentDashboard() {
   const displayName = userData?.firstName ? `${userData.firstName}` : 'Student';
   const displayInitials = userData?.firstName ? userData.firstName.charAt(0) : 'S';
 
-  const handleReadAloud = async () => {
+  const handleBreathingExercise = async () => {
     const textToRead = `
-      Your upcoming check-in is a virtual meeting with your mentor, Dr. Emilia Winson, at the EduPulse Mentorship Center. 
-      The meeting is scheduled for March 14th, 2024, at 9:00 PM.
+      Let's begin. Find a comfortable position.
+      Breathe in deeply through your nose for four counts. One, two, three, four.
+      Hold your breath for seven counts. One, two, three, four, five, six, seven.
+      Exhale slowly through your mouth for eight counts. One, two, three, four, five, six, seven, eight.
+      Repeat this cycle four times. You are doing great.
     `;
     setIsGenerating(true);
     setAudioSrc(null);
@@ -77,34 +78,40 @@ export function StudentDashboard() {
         <div className="lg:col-span-1 space-y-8">
             <EmotionStatusCard />
             <CheckInCard />
-             <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
+            <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
                 <CardHeader>
-                    <CardTitle>Schedule</CardTitle>
+                    <CardTitle>Wellness Activities</CardTitle>
                 </CardHeader>
-                <CardContent>
-                    <Calendar />
-                     <div className="space-y-4 mt-4">
-                        <div className="flex items-start gap-4 p-3 bg-muted/50 rounded-lg">
-                             <Avatar className="w-10 h-10 mt-1">
-                                <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="stress management" />
-                                <AvatarFallback>MS</AvatarFallback>
-                            </Avatar>
+                <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                            <Wind className="w-6 h-6 text-blue-400" />
                             <div>
-                                <p className="font-semibold">Manage stress</p>
-                                <p className="text-sm text-muted-foreground">10:00pm - 12:00pm</p>
+                                <p className="font-semibold">Breathing Exercise</p>
+                                <p className="text-sm text-muted-foreground">5 min</p>
                             </div>
                         </div>
-                        <div className="flex items-start gap-4 p-3 bg-muted/50 rounded-lg">
-                           <Avatar className="w-10 h-10 mt-1">
-                                <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="study session" />
-                                <AvatarFallback>P</AvatarFallback>
-                            </Avatar>
+                        <Button size="sm" onClick={handleBreathingExercise} disabled={isGenerating}>
+                            {isGenerating ? <LoaderCircle className="animate-spin"/> : 'Start'}
+                        </Button>
+                    </div>
+                    {audioSrc && (
+                        <audio controls autoPlay src={audioSrc} className="w-full">
+                            Your browser does not support the audio element.
+                        </audio>
+                    )}
+                    <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                            <BrainCircuit className="w-6 h-6 text-purple-400" />
                             <div>
-                                <p className="font-semibold">Study Session</p>
-                                <p className="text-sm text-muted-foreground">09:00am - 10:00am</p>
+                                <p className="font-semibold">Focus Session</p>
+                                <p className="text-sm text-muted-foreground">25 min</p>
                             </div>
                         </div>
-                        <Button variant="link" className="w-full">See More Schedule &rarr;</Button>
+                        <Button size="sm" variant="secondary">Begin</Button>
+                    </div>
+                     <div className="pt-4 text-center">
+                        <p className="text-sm text-muted-foreground italic">"Believe you can and you're halfway there."</p>
                     </div>
                 </CardContent>
             </Card>
