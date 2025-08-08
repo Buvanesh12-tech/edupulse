@@ -10,8 +10,9 @@ import Link from "next/link";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
-import { db } from "@/lib/firebase";
-import { collection, addDoc } from "firebase/firestore";
+import { db, auth } from "@/lib/firebase";
+import { collection, doc, setDoc } from "firebase/firestore";
+import { createUserWithEmailAndPassword } from "firebase/auth";
 
 
 export default function StudentRegistrationPage() {
@@ -24,8 +25,10 @@ export default function StudentRegistrationPage() {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         const data = Object.fromEntries(formData.entries());
+        const email = data.email as string;
+        const password = data.password as string;
 
-        if (data.password !== data.confirmPassword) {
+        if (password !== data.confirmPassword) {
             toast({
                 title: "Error",
                 description: "Passwords do not match.",
@@ -35,23 +38,38 @@ export default function StudentRegistrationPage() {
         }
 
         try {
-            await addDoc(collection(db, "students"), {
+            // Step 1: Create user with Firebase Auth
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            // Step 2: Save student details to Firestore, using the UID from Auth as the document ID
+            await setDoc(doc(db, "students", user.uid), {
+                uid: user.uid,
                 firstName: data.firstName,
                 lastName: data.lastName,
-                email: data.email,
+                email: email,
                 institutionId: data.institutionId,
                 createdAt: new Date(),
             });
+
             toast({
                 title: "Account Created!",
                 description: "Your student account has been successfully created. Please log in.",
             });
             router.push('/login');
-        } catch (error) {
-            console.error("Error adding document: ", error);
+
+        } catch (error: any) {
+            console.error("Error creating account: ", error);
+            let description = "Something went wrong. Please try again.";
+            if (error.code === 'auth/email-already-in-use') {
+                description = "This email address is already in use by another account.";
+            } else if (error.code === 'auth/weak-password') {
+                description = "The password is too weak. Please choose a stronger password.";
+            }
+            
             toast({
-                title: "Error",
-                description: "Something went wrong. Please try again.",
+                title: "Registration Error",
+                description: description,
                 variant: "destructive",
             })
         }
