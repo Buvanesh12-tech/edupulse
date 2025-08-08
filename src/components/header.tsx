@@ -5,21 +5,29 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Button } from './ui/button';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
-import { Menu, BarChart, Users, MessageSquare, FileText, LogOut, HeartHandshake, AreaChart, Bell, Calendar, Award, AlertTriangle } from 'lucide-react';
+import { Menu, BarChart, Users, MessageSquare, FileText, LogOut, HeartHandshake, AreaChart, Bell, Calendar, Award, AlertTriangle, Home, Smile, BookUser } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { EduPulseLogo } from './edupulse-logo';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Avatar, AvatarFallback } from './ui/avatar';
+import { useAuth } from '@/hooks/use-auth';
 
-const navItems = [
+const mentorNavItems = [
   { name: 'Overview', href: '/dashboard', icon: BarChart },
-  { name: 'Student Connections', href: '/students', icon: Users },
+  { name: 'Students', href: '/students', icon: Users },
   { name: 'Student Support', href: '/student-support', icon: HeartHandshake },
   { name: 'Emotional Heatmap', href: '/tracker', icon: AreaChart },
-  { name: 'Communication', href: '#', icon: MessageSquare },
   { name: 'Reports', href: '/reports', icon: FileText },
 ];
+
+const studentNavItems = [
+    { name: 'Home', href: '/dashboard/student', icon: Home },
+    { name: 'My Connections', href: '#', icon: BookUser },
+    { name: 'Well-being Check', href: '#', icon: Smile },
+    { name: 'Messages', href: '#', icon: MessageSquare },
+    { name: 'My Reports', href: '#', icon: FileText },
+]
 
 const notifications = [
     {
@@ -79,9 +87,12 @@ const NotificationBell = () => (
 
 export default function Header() {
   const pathname = usePathname();
+  const { userData } = useAuth();
 
   const isLandingPage = pathname === '/';
   const isLoginPage = pathname.startsWith('/login') || pathname.startsWith('/register');
+  
+  const navItems = userData?.role === 'student' ? studentNavItems : mentorNavItems;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
