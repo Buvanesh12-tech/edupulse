@@ -32,7 +32,7 @@ export default function LoginForm({ onSignIn }: LoginFormProps) {
     >
       <motion.div variants={inputVariants} className="space-y-2">
         <Label htmlFor="email">Email</Label>
-        <Input id="email" type="email" placeholder="m@example.com" required className="bg-input/50"/>
+        <Input id="email" name="email" type="email" placeholder="m@example.com" required className="bg-input/50"/>
       </motion.div>
       <motion.div variants={inputVariants} className="space-y-2">
         <div className="flex items-center">
@@ -41,7 +41,7 @@ export default function LoginForm({ onSignIn }: LoginFormProps) {
             Forgot your password?
           </Link>
         </div>
-        <Input id="password" type="password" required className="bg-input/50"/>
+        <Input id="password" name="password" type="password" required className="bg-input/50"/>
       </motion.div>
       <motion.div variants={inputVariants}>
         <Button type="submit" className="w-full">
