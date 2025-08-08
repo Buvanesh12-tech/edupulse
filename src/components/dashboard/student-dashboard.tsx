@@ -3,7 +3,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { WeeklyTrendsChart } from "./weekly-trends-chart";
 import { CheckInCard } from "./check-in-card";
-import { WellbeingScore } from "./wellbeing-score";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
@@ -14,6 +13,7 @@ import React, { useState } from "react";
 import { textToSpeech } from "@/ai/flows/text-to-speech";
 import { Volume2, BookOpen, UserCheck, BarChart3, CalendarClock } from "lucide-react";
 import { QuickStatCard } from "./quick-stat-card";
+import { EmotionStatusCard } from "./emotion-status-card";
 
 export function StudentDashboard() {
   const { user, userData, loading } = useAuth();
@@ -63,7 +63,6 @@ export function StudentDashboard() {
       </header>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <QuickStatCard title="Emotional State" value="Calm" icon={BarChart3} />
         <QuickStatCard title="Attendance" value="95%" icon={UserCheck} />
         <QuickStatCard title="Average Grade" value="B+" icon={BookOpen} />
         <QuickStatCard title="Upcoming" value="Math Exam" icon={CalendarClock} />
@@ -72,6 +71,7 @@ export function StudentDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column */}
         <div className="lg:col-span-1 space-y-8">
+            <EmotionStatusCard />
             <CheckInCard />
              <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
                 <CardHeader>
