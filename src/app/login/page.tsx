@@ -2,13 +2,14 @@
 "use client";
 import { SignInPage, Testimonial } from "@/components/ui/sign-in";
 import LoginForm from "@/components/login-form";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { User, Shield, School } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { auth, db } from "@/lib/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
+import React from "react";
 
 const sampleTestimonials: Testimonial[] = [
   {
@@ -31,11 +32,14 @@ const sampleTestimonials: Testimonial[] = [
   },
 ];
 
+type Role = 'Student' | 'Mentor' | 'Admin';
+
 const SignInPageDemo = () => {
   const router = useRouter();
   const { toast } = useToast();
+  const [role, setRole] = React.useState<Role>('Student');
   
-  const handleSignIn = async (role: 'Student' | 'Mentor' | 'Admin', { email, password }: { email: string, password?: string }) => {
+  const handleSignIn = async ({ email, password }: { email: string; password?: string }) => {
     if (!email || !password) {
       toast({ title: "Error", description: "Email and password are required.", variant: "destructive" });
       return;
@@ -96,22 +100,16 @@ const SignInPageDemo = () => {
   }
 
   const loginForms = (
-    <Tabs defaultValue="student" className="w-full">
-      <TabsList className="grid w-full grid-cols-3">
-        <TabsTrigger value="student"><User className="mr-2 h-4 w-4" />Student</TabsTrigger>
-        <TabsTrigger value="mentor"><Shield className="mr-2 h-4 w-4" />Mentor</TabsTrigger>
-        <TabsTrigger value="admin"><School className="mr-2 h-4 w-4" />Institution</TabsTrigger>
-      </TabsList>
-      <TabsContent value="student">
-        <LoginForm onSignIn={(creds) => handleSignIn('Student', creds)} />
-      </TabsContent>
-      <TabsContent value="mentor">
-        <LoginForm onSignIn={(creds) => handleSignIn('Mentor', creds)} />
-      </TabsContent>
-      <TabsContent value="admin">
-        <LoginForm onSignIn={(creds) => handleSignIn('Admin', creds)} />
-      </TabsContent>
-    </Tabs>
+    <>
+      <Tabs defaultValue={role} className="w-full" onValueChange={(value) => setRole(value as Role)}>
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="Student"><User className="mr-2 h-4 w-4" />Student</TabsTrigger>
+          <TabsTrigger value="Mentor"><Shield className="mr-2 h-4 w-4" />Mentor</TabsTrigger>
+          <TabsTrigger value="Admin"><School className="mr-2 h-4 w-4" />Institution</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <LoginForm onSignIn={handleSignIn} />
+    </>
   );
 
   return (
