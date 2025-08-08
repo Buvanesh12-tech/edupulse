@@ -1,6 +1,6 @@
 
 "use client"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { WeeklyTrendsChart } from "./weekly-trends-chart";
 import { CheckInCard } from "./check-in-card";
 import { WellbeingScore } from "./wellbeing-score";
@@ -8,13 +8,21 @@ import { Calendar } from "@/components/ui/calendar";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import Image from "next/image";
+import { useAuth } from "@/hooks/use-auth";
+import { Skeleton } from "../ui/skeleton";
 
 export function StudentDashboard() {
+  const { user, userData, loading } = useAuth();
+    
+  const displayName = userData?.firstName ? `${userData.firstName} ${userData.lastName.charAt(0)}.` : 'Student';
+
   return (
     <div className="container mx-auto py-10 px-4 md:px-6">
        <header className="mb-8 flex justify-between items-center">
         <div>
-            <h1 className="text-3xl font-bold">Hi, Samantha W.</h1>
+            <h1 className="text-3xl font-bold">
+              {loading ? <Skeleton className="h-8 w-64" /> : `Hi, ${displayName}`}
+            </h1>
             <p className="text-muted-foreground mt-1">Let's track your health daily!</p>
         </div>
         <div className="flex items-center gap-4">
@@ -101,7 +109,7 @@ export function StudentDashboard() {
                         </div>
                         <Button variant="link" className="w-full">See More Schedule &rarr;</Button>
                     </div>
-                </CardContent>
+                </d</CardContent>
             </Card>
         </div>
 
