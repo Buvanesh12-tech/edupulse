@@ -9,11 +9,12 @@ import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "../ui/skeleton";
 import React, { useState } from "react";
 import { textToSpeech } from "@/ai/flows/text-to-speech";
-import { Volume2, BookOpen, UserCheck, BarChart3, CalendarClock, Wind, BrainCircuit, LoaderCircle } from "lucide-react";
+import { Volume2, BookOpen, UserCheck, BarChart3, CalendarClock, Wind, BrainCircuit, LoaderCircle, Calendar } from "lucide-react";
 import { QuickStatCard } from "./quick-stat-card";
 import { EmotionStatusCard } from "./emotion-status-card";
 import { AcademicPerformanceChart } from "./academic-performance-chart";
 import { Chatbot } from "../chatbot";
+import Link from "next/link";
 
 export function StudentDashboard() {
   const { user, userData, loading } = useAuth();
@@ -102,13 +103,13 @@ export function StudentDashboard() {
                     )}
                     <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
                         <div className="flex items-center gap-3">
-                            <BrainCircuit className="w-6 h-6 text-purple-400" />
+                            <Calendar className="w-6 h-6 text-purple-400" />
                             <div>
-                                <p className="font-semibold">Focus Session</p>
-                                <p className="text-sm text-muted-foreground">25 min</p>
+                                <p className="font-semibold">Book Mentor Session</p>
+                                <p className="text-sm text-muted-foreground">Connect with your mentor</p>
                             </div>
                         </div>
-                        <Button size="sm" variant="secondary">Begin</Button>
+                        <Button asChild size="sm" variant="secondary"><Link href="/book-appointment">Book Now</Link></Button>
                     </div>
                      <div className="pt-4 text-center">
                         <p className="text-sm text-muted-foreground italic">"Believe you can and you're halfway there."</p>
