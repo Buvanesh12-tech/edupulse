@@ -5,8 +5,8 @@ import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/header';
 
 export const metadata: Metadata = {
-  title: 'WellTrack',
-  description: 'A student wellbeing platform.',
+  title: 'EduPulse',
+  description: 'Emotion tracking and mentorship dashboard.',
 };
 
 export default function RootLayout({

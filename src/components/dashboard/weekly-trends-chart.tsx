@@ -23,8 +23,8 @@ export function WeeklyTrendsChart() {
   return (
     <Card className="rounded-2xl shadow-lg border-border/20 backdrop-blur-sm bg-card/50">
       <CardHeader>
-        <CardTitle>Weekly Trends</CardTitle>
-        <CardDescription>Summary of student emotions this week.</CardDescription>
+        <CardTitle>Weekly Emotion Summary</CardTitle>
+        <CardDescription>Number of positive vs. negative check-ins.</CardDescription>
       </CardHeader>
       <CardContent className="pl-2">
         <ResponsiveContainer width="100%" height={350}>

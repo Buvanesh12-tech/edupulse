@@ -4,14 +4,16 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Button } from './ui/button';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
-import { Menu, BarChart, Users, MessageSquare, FileText, LogOut, Mountain } from 'lucide-react';
+import { Menu, BarChart, Users, MessageSquare, FileText, LogOut, HeartHandshake, AreaChart } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
 const navItems = [
-  { name: 'Dashboard', href: '/dashboard', icon: BarChart },
-  { name: 'Students', href: '/students', icon: Users },
-  { name: 'Tracker', href: '/tracker', icon: MessageSquare },
+  { name: 'Overview', href: '/dashboard', icon: BarChart },
+  { name: 'Student Connections', href: '/students', icon: Users },
+  { name: 'Student Support', href: '/student-support', icon: HeartHandshake },
+  { name: 'Emotional Heatmap', href: '/tracker', icon: AreaChart },
+  { name: 'Communication', href: '#', icon: MessageSquare },
   { name: 'Reports', href: '/reports', icon: FileText },
 ];
 
@@ -23,8 +25,8 @@ export default function Header() {
       <div className="container flex h-16 items-center">
         <div className="mr-4 flex">
           <Link href="/" className="mr-6 flex items-center space-x-2">
-            <Mountain className="h-6 w-6 text-primary" />
-            <span className="font-bold sm:inline-block">WellTrack</span>
+            <HeartHandshake className="h-6 w-6 text-primary" />
+            <span className="font-bold sm:inline-block">EduPulse</span>
           </Link>
           <nav className="hidden items-center space-x-6 text-sm font-medium md:flex">
             {navItems.map((item) => (
@@ -35,14 +37,12 @@ export default function Header() {
                 >
                   {item.name}
                 </Link>
-                <motion.div
-                  className="absolute bottom-[-4px] left-0 h-0.5 bg-primary"
-                  variants={{
-                    initial: { width: 0 },
-                    hover: { width: '100%' },
-                  }}
-                  transition={{ duration: 0.3 }}
-                />
+                {pathname === item.href &&
+                  <motion.div
+                    className="absolute bottom-[-4px] left-0 h-0.5 bg-primary"
+                    layoutId="underline"
+                  />
+                }
               </motion.div>
             ))}
           </nav>
@@ -59,8 +59,8 @@ export default function Header() {
                 </SheetTrigger>
                 <SheetContent side="left" className="pr-0 w-[240px]">
                     <Link href="/" className="mr-6 flex items-center space-x-2">
-                        <Mountain className="h-6 w-6 text-primary" />
-                        <span className="font-bold">WellTrack</span>
+                        <HeartHandshake className="h-6 w-6 text-primary" />
+                        <span className="font-bold">EduPulse</span>
                     </Link>
                     <div className="my-4 h-[calc(100vh-8rem)] pb-10 pl-6">
                         <div className="flex flex-col space-y-3">
