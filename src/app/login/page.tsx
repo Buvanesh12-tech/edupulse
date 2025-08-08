@@ -4,6 +4,7 @@ import { SignInPage, Testimonial } from "@/components/ui/sign-in";
 import LoginForm from "@/components/login-form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { User, Shield, School } from "lucide-react";
+import Link from "next/link";
 
 const sampleTestimonials: Testimonial[] = [
   {
@@ -44,10 +45,6 @@ const SignInPageDemo = () => {
     alert("Reset Password clicked");
   }
 
-  const handleCreateAccount = () => {
-    alert("Create Account clicked");
-  }
-
   const loginForms = (
     <Tabs defaultValue="mentor" className="w-full">
       <TabsList className="grid w-full grid-cols-3">
@@ -74,7 +71,7 @@ const SignInPageDemo = () => {
         testimonials={sampleTestimonials}
         onGoogleSignIn={handleGoogleSignIn}
         onResetPassword={handleResetPassword}
-        onCreateAccount={handleCreateAccount}
+        onCreateAccount={() => {}}
         formContent={loginForms}
       />
     </div>
