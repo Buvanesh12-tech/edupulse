@@ -30,7 +30,7 @@ interface SignInPageProps {
   description?: React.ReactNode;
   heroImageSrc?: string;
   testimonials?: Testimonial[];
-  onSignIn?: (event: React.FormEvent<HTMLFormElement>) => void;
+  formContent?: React.ReactNode;
   onGoogleSignIn?: () => void;
   onResetPassword?: () => void;
   onCreateAccount?: () => void;
@@ -92,13 +92,9 @@ export const SignInPage: React.FC<SignInPageProps> = ({
   description = "Access your account and continue your journey with us",
   heroImageSrc,
   testimonials = [],
-  onSignIn,
+  formContent,
   onGoogleSignIn,
-  onResetPassword,
-  onCreateAccount,
 }) => {
-  const [showPassword, setShowPassword] = useState(false);
-
   return (
     <div className="min-h-screen flex flex-col md:flex-row font-sans w-full overflow-hidden">
       {/* Left column: sign-in form */}
@@ -112,39 +108,8 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           <div className="flex flex-col gap-6">
             <motion.h1 variants={itemVariants} className="text-4xl md:text-5xl font-semibold leading-tight">{title}</motion.h1>
             <motion.p variants={itemVariants} className="text-muted-foreground">{description}</motion.p>
-
-            <form className="space-y-5" onSubmit={onSignIn}>
-              <motion.div variants={itemVariants}>
-                <label className="text-sm font-medium text-muted-foreground">Email Address</label>
-                <GlassInputWrapper>
-                  <input name="email" type="email" placeholder="Enter your email address" className="w-full bg-transparent text-sm p-4 rounded-2xl focus:outline-none" />
-                </GlassInputWrapper>
-              </motion.div>
-
-              <motion.div variants={itemVariants}>
-                <label className="text-sm font-medium text-muted-foreground">Password</label>
-                <GlassInputWrapper>
-                  <div className="relative">
-                    <input name="password" type={showPassword ? 'text' : 'password'} placeholder="Enter your password" className="w-full bg-transparent text-sm p-4 pr-12 rounded-2xl focus:outline-none" />
-                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-3 flex items-center">
-                      {showPassword ? <EyeOff className="w-5 h-5 text-muted-foreground hover:text-foreground transition-colors" /> : <Eye className="w-5 h-5 text-muted-foreground hover:text-foreground transition-colors" />}
-                    </button>
-                  </div>
-                </GlassInputWrapper>
-              </motion.div>
-
-              <motion.div variants={itemVariants} className="flex items-center justify-between text-sm">
-                <label className="flex items-center gap-3 cursor-pointer">
-                  <input type="checkbox" name="rememberMe" className="custom-checkbox" />
-                  <span className="text-foreground/90">Keep me signed in</span>
-                </label>
-                <a href="#" onClick={(e) => { e.preventDefault(); onResetPassword?.(); }} className="hover:underline text-violet-400 transition-colors">Reset password</a>
-              </motion.div>
-
-              <motion.button variants={itemVariants} type="submit" className="w-full rounded-2xl bg-primary py-4 font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
-                Sign In
-              </motion.button>
-            </form>
+            
+            {formContent}
 
             <motion.div variants={itemVariants} className="relative flex items-center justify-center">
               <span className="w-full border-t border-border"></span>
@@ -155,10 +120,6 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                 <GoogleIcon />
                 Continue with Google
             </motion.button>
-
-            <motion.p variants={itemVariants} className="text-center text-sm text-muted-foreground">
-              New to our platform? <a href="#" onClick={(e) => { e.preventDefault(); onCreateAccount?.(); }} className="text-violet-400 hover:underline transition-colors">Create Account</a>
-            </motion.p>
           </div>
         </motion.div>
       </section>

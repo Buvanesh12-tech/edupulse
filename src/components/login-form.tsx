@@ -1,3 +1,4 @@
+
 "use client";
 
 import { motion } from 'framer-motion';
@@ -16,14 +17,18 @@ const inputVariants = {
   visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 100 } },
 };
 
-export default function LoginForm() {
+interface LoginFormProps {
+    onSignIn: (event: React.FormEvent<HTMLFormElement>) => void;
+}
+
+export default function LoginForm({ onSignIn }: LoginFormProps) {
   return (
     <motion.form
       variants={formVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-4"
-      onSubmit={(e) => e.preventDefault()}
+      className="space-y-4 pt-4"
+      onSubmit={onSignIn}
     >
       <motion.div variants={inputVariants} className="space-y-2">
         <Label htmlFor="email">Email</Label>
@@ -39,8 +44,8 @@ export default function LoginForm() {
         <Input id="password" type="password" required className="bg-input/50"/>
       </motion.div>
       <motion.div variants={inputVariants}>
-        <Button type="submit" className="w-full" asChild>
-            <Link href="/dashboard">Login</Link>
+        <Button type="submit" className="w-full">
+            Login
         </Button>
       </motion.div>
       <motion.p variants={inputVariants} className="text-center text-sm text-muted-foreground">

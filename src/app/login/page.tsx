@@ -1,6 +1,9 @@
 
 "use client";
 import { SignInPage, Testimonial } from "@/components/ui/sign-in";
+import LoginForm from "@/components/login-form";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { User, Shield, School } from "lucide-react";
 
 const sampleTestimonials: Testimonial[] = [
   {
@@ -24,12 +27,12 @@ const sampleTestimonials: Testimonial[] = [
 ];
 
 const SignInPageDemo = () => {
-  const handleSignIn = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSignIn = (role: string) => (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const data = Object.fromEntries(formData.entries());
-    console.log("Sign In submitted:", data);
-    alert(`Sign In Submitted! Check the browser console for form data.`);
+    console.log(`${role} Sign In submitted:`, data);
+    alert(`${role} Sign In Submitted! Check the browser console for form data.`);
   };
 
   const handleGoogleSignIn = () => {
@@ -45,15 +48,34 @@ const SignInPageDemo = () => {
     alert("Create Account clicked");
   }
 
+  const loginForms = (
+    <Tabs defaultValue="mentor" className="w-full">
+      <TabsList className="grid w-full grid-cols-3">
+        <TabsTrigger value="student"><User className="mr-2 h-4 w-4" />Student</TabsTrigger>
+        <TabsTrigger value="mentor"><Shield className="mr-2 h-4 w-4" />Mentor</TabsTrigger>
+        <TabsTrigger value="admin"><School className="mr-2 h-4 w-4" />Institution</TabsTrigger>
+      </TabsList>
+      <TabsContent value="student">
+        <LoginForm onSignIn={handleSignIn('Student')} />
+      </TabsContent>
+      <TabsContent value="mentor">
+        <LoginForm onSignIn={handleSignIn('Mentor')} />
+      </TabsContent>
+      <TabsContent value="admin">
+        <LoginForm onSignIn={handleSignIn('Admin')} />
+      </TabsContent>
+    </Tabs>
+  );
+
   return (
     <div className="bg-background text-foreground">
       <SignInPage
         heroImageSrc="https://placehold.co/1080x1920.png"
         testimonials={sampleTestimonials}
-        onSignIn={handleSignIn}
         onGoogleSignIn={handleGoogleSignIn}
         onResetPassword={handleResetPassword}
         onCreateAccount={handleCreateAccount}
+        formContent={loginForms}
       />
     </div>
   );
