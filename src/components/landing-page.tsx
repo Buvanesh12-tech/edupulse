@@ -43,7 +43,7 @@ export default function LandingPage() {
                 >
                   <Mountain className="h-16 w-16 text-primary" />
                   <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
-                    WellTrack
+                    EduPulse
                   </h1>
                 </motion.div>
                 
@@ -145,7 +145,7 @@ export default function LandingPage() {
                 >
                     <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight">Ready to Improve Student Wellbeing?</h2>
                     <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                        Join WellTrack today and make a difference.
+                        Join EduPulse today and make a difference.
                     </p>
                 </motion.div>
                 <motion.div 

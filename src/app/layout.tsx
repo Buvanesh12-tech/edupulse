@@ -5,7 +5,7 @@ import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/header';
 
 export const metadata: Metadata = {
-  title: 'WellTrack',
+  title: 'EduPulse',
   description: 'Emotion tracking and mentorship dashboard.',
 };
 
