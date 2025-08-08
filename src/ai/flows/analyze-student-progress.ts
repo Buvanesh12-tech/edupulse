@@ -39,7 +39,7 @@ export const AnalyzeStudentProgressOutputSchema = z.object({
   overallSummary: z.string().describe("A brief, high-level summary of the student's current progress and wellbeing."),
   identifiedStrengths: z.array(z.string()).describe("A list of identified strengths in academics or personal growth."),
   potentialChallenges: z.array(z.string()).describe("A list of potential challenges or areas needing attention."),
-  recommendedActions: z.array(z.string()).describe("A list of concrete, actionable steps the mentor can take to support the student."),
+  recommendedActions: z.array(z.string()).describe("A concrete, actionable step the mentor can take to support the student."),
 });
 export type AnalyzeStudentProgressOutput = z.infer<typeof AnalyzeStudentProgressOutputSchema>;
 
@@ -76,7 +76,7 @@ Based on this data, generate a report with the following sections:
 1.  **Overall Summary:** A brief, high-level summary of the student's current situation.
 2.  **Identified Strengths:** Highlight positive trends, academic achievements, or resilient behaviors.
 3.  **Potential Challenges:** Identify any worrying patterns, such as a decline in scores, persistent negative emotions, or mismatches between academic performance and emotional state. Be specific. For example, "A dip in Math scores coincides with increased reports of anxiety."
-4.  **Recommended Actions:** Suggest 2-3 concrete, actionable steps the mentor can take. These should be supportive and targeted. For example, "Discuss time management strategies for upcoming History assignments," or "Initiate a conversation about the student's feelings of stress before science exams."
+4.  **Recommended Actions:** Suggest one concrete, actionable step the mentor can take. These should be supportive and targeted. For example, "Discuss time management strategies for upcoming History assignments," or "Initiate a conversation about the student's feelings of stress before science exams."
 
 Your tone should be professional, supportive, and insightful. The output must be in the specified JSON format.
 `,
