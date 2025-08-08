@@ -17,7 +17,7 @@ const quickStats = [
     { title: "Recent Check-ins", value: "0" },
 ]
 
-export default function DashboardPage() {
+export default function MentorDashboardPage() {
     return (
         <div className="container mx-auto py-10 px-4 md:px-6">
             <header className="mb-8">

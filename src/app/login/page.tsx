@@ -4,7 +4,7 @@ import { SignInPage, Testimonial } from "@/components/ui/sign-in";
 import LoginForm from "@/components/login-form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { User, Shield, School } from "lucide-react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const sampleTestimonials: Testimonial[] = [
   {
@@ -28,12 +28,22 @@ const sampleTestimonials: Testimonial[] = [
 ];
 
 const SignInPageDemo = () => {
+  const router = useRouter();
+
   const handleSignIn = (role: string) => (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const data = Object.fromEntries(formData.entries());
     console.log(`${role} Sign In submitted:`, data);
-    alert(`${role} Sign In Submitted! Check the browser console for form data.`);
+
+    if (role === 'Student') {
+      router.push('/dashboard/student');
+    } else if (role === 'Mentor') {
+      router.push('/dashboard');
+    }
+    else {
+      alert(`${role} Sign In Submitted! Check the browser console for form data.`);
+    }
   };
 
   const handleGoogleSignIn = () => {
@@ -46,7 +56,7 @@ const SignInPageDemo = () => {
   }
 
   const loginForms = (
-    <Tabs defaultValue="mentor" className="w-full">
+    <Tabs defaultValue="student" className="w-full">
       <TabsList className="grid w-full grid-cols-3">
         <TabsTrigger value="student"><User className="mr-2 h-4 w-4" />Student</TabsTrigger>
         <TabsTrigger value="mentor"><Shield className="mr-2 h-4 w-4" />Mentor</TabsTrigger>
@@ -71,7 +81,7 @@ const SignInPageDemo = () => {
         testimonials={sampleTestimonials}
         onGoogleSignIn={handleGoogleSignIn}
         onResetPassword={handleResetPassword}
-        onCreateAccount={() => {}}
+        onCreateAccount={() => router.push('/register')}
         formContent={loginForms}
       />
     </div>
