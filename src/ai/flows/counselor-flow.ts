@@ -3,7 +3,7 @@
 /**
  * @fileOverview A conversational AI flow for the AI Counselor chatbot.
  *
- * - counselorFlow - A streaming flow that generates responses for the chatbot.
+ * - streamCounselorResponse - A streaming flow that generates responses for the chatbot.
  * - CounselorInput - The input type for the counselor flow.
  */
 
@@ -53,7 +53,7 @@ const counselorPrompt = ai.definePrompt({
 /**
  * Defines the streaming flow for the AI Counselor.
  */
-export const counselorFlow = ai.defineFlow(
+const counselorFlow = ai.defineFlow(
   {
     name: 'counselorFlow',
     inputSchema: CounselorInputSchema,
@@ -66,3 +66,13 @@ export const counselorFlow = ai.defineFlow(
     return stream;
   }
 );
+
+
+/**
+ * Wraps the Genkit flow for external consumption, satisfying Next.js server action constraints.
+ * @param input The conversation input.
+ * @returns A promise that resolves to the streaming text response.
+ */
+export async function streamCounselorResponse(input: CounselorInput) {
+    return await counselorFlow(input);
+}

@@ -8,7 +8,7 @@ import { Paperclip, Send, Bot, AlertTriangle, X, LoaderCircle } from "lucide-rea
 import { Textarea } from "./ui/textarea";
 import { ChatMessageList } from "./ui/chat-message-list";
 import { Avatar, AvatarFallback } from "./ui/avatar";
-import { counselorFlow } from "@/ai/flows/counselor-flow";
+import { streamCounselorResponse } from "@/ai/flows/counselor-flow";
 import { useToast } from "@/hooks/use-toast";
 
 
@@ -36,7 +36,7 @@ export const Chatbot: React.FC = () => {
         setIsLoading(true);
 
         try {
-            const stream = await counselorFlow({
+            const stream = await streamCounselorResponse({
                 history: messages,
                 message: input,
             });
@@ -66,7 +66,13 @@ export const Chatbot: React.FC = () => {
                 description: "The AI counselor is currently unavailable. Please try again later.",
                 variant: "destructive",
             });
-            setMessages(prev => prev.slice(0, -1)); // Remove the user message if AI fails
+            setMessages(prev => {
+                // remove the user's message if the call fails
+                if (prev.length > 0 && prev[prev.length - 1].role === 'user') {
+                    return prev.slice(0, -1);
+                }
+                return prev;
+            });
         } finally {
             setIsLoading(false);
         }
