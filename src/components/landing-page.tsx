@@ -82,7 +82,7 @@ export default function LandingPage() {
                 height="400"
                 alt="Hero image showing a student using EduPulse on a laptop in a classroom with a teacher."
                 data-ai-hint="student classroom"
-                className="object-cover w-full h-full"
+                className="object-cover object-center w-full h-full"
               />
               </motion.div>
             </div>
