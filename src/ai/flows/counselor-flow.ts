@@ -17,11 +17,11 @@ const ChatMessageSchema = z.object({
 });
 
 // Define the input schema for the counselor flow
-export const CounselorInputSchema = z.object({
+const CounselorInputSchema = z.object({
   history: z.array(ChatMessageSchema).describe('The conversation history.'),
   message: z.string().describe('The latest message from the user.'),
 });
-export type CounselorInput = z.infer<typeof CounselorInputSchema>;
+type CounselorInput = z.infer<typeof CounselorInputSchema>;
 
 
 /**
