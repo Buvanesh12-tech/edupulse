@@ -4,10 +4,13 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "./ui/button";
-import { Paperclip, Send, Bot, AlertTriangle, X } from "lucide-react";
+import { Paperclip, Send, Bot, AlertTriangle, X, LoaderCircle } from "lucide-react";
 import { Textarea } from "./ui/textarea";
 import { ChatMessageList } from "./ui/chat-message-list";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Avatar, AvatarFallback } from "./ui/avatar";
+import { counselorFlow } from "@/ai/flows/counselor-flow";
+import { useToast } from "@/hooks/use-toast";
+
 
 interface ChatMessage {
     role: 'user' | 'assistant';
@@ -20,12 +23,52 @@ export const Chatbot: React.FC = () => {
         { role: 'assistant', content: "Hello! I'm your AI counselor. How are you feeling today? I can offer advice, answer questions about stress, or help you connect with your mentor." }
     ]);
     const [input, setInput] = React.useState("");
+    const [isLoading, setIsLoading] = React.useState(false);
+    const { toast } = useToast();
 
-    const handleSend = () => {
-        if (input.trim()) {
-            setMessages([...messages, { role: 'user', content: input }]);
-            // Here you would typically call your AI flow
-            setInput("");
+    const handleSend = async () => {
+        if (!input.trim()) return;
+
+        const userMessage: ChatMessage = { role: 'user', content: input };
+        const newMessages = [...messages, userMessage];
+        setMessages(newMessages);
+        setInput("");
+        setIsLoading(true);
+
+        try {
+            const stream = await counselorFlow({
+                history: messages,
+                message: input,
+            });
+
+            let assistantResponse = "";
+            let firstChunk = true;
+            
+            for await (const chunk of stream) {
+                if(firstChunk) {
+                    setMessages(prev => [...prev, { role: 'assistant', content: "" }]);
+                    firstChunk = false;
+                }
+                assistantResponse += chunk;
+                setMessages(prev => {
+                    const lastMessage = prev[prev.length - 1];
+                    if(lastMessage.role === 'assistant') {
+                        return [...prev.slice(0, -1), { ...lastMessage, content: assistantResponse }];
+                    }
+                    return prev;
+                });
+            }
+
+        } catch (error) {
+            console.error("Error calling AI flow:", error);
+            toast({
+                title: "Error",
+                description: "The AI counselor is currently unavailable. Please try again later.",
+                variant: "destructive",
+            });
+            setMessages(prev => prev.slice(0, -1)); // Remove the user message if AI fails
+        } finally {
+            setIsLoading(false);
         }
     };
     
@@ -71,6 +114,21 @@ export const Chatbot: React.FC = () => {
                                     </div>
                                 </motion.div>
                             ))}
+                            {isLoading && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.3 }}
+                                    className="flex items-start gap-3"
+                                >
+                                    <Avatar className="w-8 h-8">
+                                        <AvatarFallback>AI</AvatarFallback>
+                                    </Avatar>
+                                    <div className="rounded-2xl p-3 max-w-sm bg-muted flex items-center">
+                                       <LoaderCircle className="w-5 h-5 animate-spin text-muted-foreground" />
+                                    </div>
+                                </motion.div>
+                            )}
                         </ChatMessageList>
 
                         {/* Input Area */}
@@ -97,8 +155,8 @@ export const Chatbot: React.FC = () => {
                                      <Button variant="ghost" size="icon">
                                         <Paperclip className="w-5 h-5"/>
                                     </Button>
-                                    <Button size="icon" onClick={handleSend} disabled={!input.trim()}>
-                                        <Send className="w-5 h-5"/>
+                                    <Button size="icon" onClick={handleSend} disabled={!input.trim() || isLoading}>
+                                        {isLoading ? <LoaderCircle className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5"/>}
                                     </Button>
                                 </div>
                             </div>
