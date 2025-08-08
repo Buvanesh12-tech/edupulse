@@ -1,12 +1,14 @@
+
 "use client";
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Button } from './ui/button';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
-import { Menu, BarChart, Users, MessageSquare, FileText, LogOut, HeartHandshake, AreaChart, Mountain } from 'lucide-react';
+import { Menu, BarChart, Users, MessageSquare, FileText, LogOut, HeartHandshake, AreaChart } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { EduPulseLogo } from './edupulse-logo';
 
 const navItems = [
   { name: 'Overview', href: '/dashboard', icon: BarChart },
@@ -27,7 +29,7 @@ export default function Header() {
       <div className="container flex h-16 items-center">
         <div className="mr-4 flex">
           <Link href="/" className="mr-6 flex items-center space-x-2">
-            <Mountain className="h-6 w-6 text-primary" />
+            <EduPulseLogo className="h-6 w-6 text-primary" />
             <span className="font-bold sm:inline-block">EduPulse</span>
           </Link>
           {!isLandingPage && (
@@ -74,7 +76,7 @@ export default function Header() {
                   </SheetTrigger>
                   <SheetContent side="left" className="pr-0 w-[240px]">
                       <Link href="/" className="mr-6 flex items-center space-x-2">
-                          <Mountain className="h-6 w-6 text-primary" />
+                          <EduPulseLogo className="h-6 w-6 text-primary" />
                           <span className="font-bold">EduPulse</span>
                       </Link>
                       <div className="my-4 h-[calc(100vh-8rem)] pb-10 pl-6">

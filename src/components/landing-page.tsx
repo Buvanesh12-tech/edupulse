@@ -6,8 +6,9 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users, Briefcase, Building, Mountain, ArrowRight } from 'lucide-react';
+import { Users, Briefcase, Building, ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { EduPulseLogo } from './edupulse-logo';
 
 const fadeIn = {
   hidden: { opacity: 0, y: 20 },
@@ -42,7 +43,7 @@ export default function LandingPage() {
                   transition={{ duration: 0.5, ease: 'easeOut' }}
                   className="flex items-center gap-4"
                 >
-                  <Mountain className="h-16 w-16 text-primary" />
+                  <EduPulseLogo className="h-16 w-16 text-primary" />
                   <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
                     EduPulse
                   </h1>
