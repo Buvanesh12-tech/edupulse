@@ -10,11 +10,35 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import Image from "next/image";
 import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "../ui/skeleton";
+import React, { useState } from "react";
+import { textToSpeech } from "@/ai/flows/text-to-speech";
+import { Volume2 } from "lucide-react";
 
 export function StudentDashboard() {
   const { user, userData, loading } = useAuth();
+  const [audioSrc, setAudioSrc] = useState<string | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
     
   const displayName = userData?.firstName ? `${userData.firstName} ${userData.lastName.charAt(0)}.` : 'Student';
+
+  const handleReadAloud = async () => {
+    const textToRead = `
+      Your upcoming check-in is a virtual meeting with your mentor, Dr. Emilia Winson, at the EduPulse Mentorship Center. 
+      The meeting is scheduled for March 14th, 2024, at 9:00 PM.
+    `;
+    setIsGenerating(true);
+    setAudioSrc(null);
+    try {
+      const result = await textToSpeech(textToRead);
+      setAudioSrc(result.media);
+    } catch (error) {
+      console.error("Failed to generate audio:", error);
+      // You could show a toast notification here
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
 
   return (
     <div className="container mx-auto py-10 px-4 md:px-6">
@@ -71,6 +95,18 @@ export function StudentDashboard() {
                     <div className="flex justify-between text-sm mt-4">
                         <span>14 Mar 2024</span>
                         <span>09:00 pm</span>
+                    </div>
+                    <div className="mt-4 space-y-2">
+                      <Button onClick={handleReadAloud} disabled={isGenerating} className="w-full">
+                        <Volume2 className="mr-2 h-4 w-4" />
+                        {isGenerating ? 'Generating...' : 'Read Aloud'}
+                      </Button>
+                      {audioSrc && (
+                        <audio controls autoPlay className="w-full">
+                          <source src={audioSrc} type="audio/wav" />
+                          Your browser does not support the audio element.
+                        </audio>
+                      )}
                     </div>
                 </CardContent>
             </Card>
