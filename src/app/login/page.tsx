@@ -5,6 +5,10 @@ import LoginForm from "@/components/login-form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { User, Shield, School } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
+import { auth, db } from "@/lib/firebase";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
 
 const sampleTestimonials: Testimonial[] = [
   {
@@ -29,22 +33,62 @@ const sampleTestimonials: Testimonial[] = [
 
 const SignInPageDemo = () => {
   const router = useRouter();
+  const { toast } = useToast();
 
-  const handleSignIn = (role: string) => (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSignIn = (role: string) => async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const data = Object.fromEntries(formData.entries());
-    console.log(`${role} Sign In submitted:`, data);
+    const email = formData.get('email') as string;
+    const password = formData.get('password') as string;
 
-    if (role === 'Student') {
-      router.push('/dashboard/student');
-    } else if (role === 'Mentor') {
-      router.push('/dashboard');
+    if (!email || !password) {
+      toast({ title: "Error", description: "Email and password are required.", variant: "destructive" });
+      return;
     }
-    else {
-      alert(`${role} Sign In Submitted! Check the browser console for form data.`);
+    
+    if (role === 'Admin') {
+      alert("Admin Sign In is not implemented yet.");
+      return;
+    }
+
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      // Check user role
+      const studentDocRef = doc(db, "students", user.uid);
+      const mentorDocRef = doc(db, "mentors", user.uid);
+
+      const studentDoc = await getDoc(studentDocRef);
+      const mentorDoc = await getDoc(mentorDocRef);
+
+      if (role === 'Student' && studentDoc.exists()) {
+        toast({ title: "Success", description: "Logged in as Student." });
+        router.push('/dashboard/student');
+      } else if (role === 'Mentor' && mentorDoc.exists()) {
+        toast({ title: "Success", description: "Logged in as Mentor." });
+        router.push('/dashboard');
+      } else {
+         toast({
+            title: "Login Error",
+            description: `You are not registered as a ${role}. Please select the correct role.`,
+            variant: "destructive",
+        });
+      }
+    } catch (error: any) {
+      console.error("Firebase Sign-In Error:", error);
+       let description = "Invalid email or password.";
+       if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+            description = "Invalid email or password. Please try again.";
+        }
+      toast({
+        title: "Login Failed",
+        description: description,
+        variant: "destructive",
+      });
     }
   };
+
 
   const handleGoogleSignIn = () => {
     console.log("Continue with Google clicked");
