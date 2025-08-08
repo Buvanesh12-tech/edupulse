@@ -9,17 +9,71 @@ import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, GraduationCap, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
+import { db, auth } from "@/lib/firebase";
+import { doc, setDoc } from "firebase/firestore";
+import { createUserWithEmailAndPassword } from "firebase/auth";
 
 export default function MentorRegistrationPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const router = useRouter();
+    const { toast } = useToast();
 
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         const data = Object.fromEntries(formData.entries());
-        console.log("Mentor Registration submitted:", data);
-        alert("Mentor Account Created! Check the browser console for form data.");
+        const email = data.email as string;
+        const password = data.password as string;
+
+        if (password !== data.confirmPassword) {
+            toast({
+                title: "Error",
+                description: "Passwords do not match.",
+                variant: "destructive",
+            });
+            return;
+        }
+
+        try {
+            // Step 1: Create user with Firebase Auth
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            // Step 2: Save mentor details to Firestore
+            await setDoc(doc(db, "mentors", user.uid), {
+                uid: user.uid,
+                fullName: data.fullName,
+                email: email,
+                expertise: data.expertise,
+                experience: data.experience,
+                bio: data.bio,
+                createdAt: new Date(),
+            });
+
+            toast({
+                title: "Account Created!",
+                description: "Your mentor account has been successfully created. Please log in.",
+            });
+            router.push('/login');
+
+        } catch (error: any) {
+            console.error("Error creating account: ", error);
+            let description = "Something went wrong. Please try again.";
+            if (error.code === 'auth/email-already-in-use') {
+                description = "This email address is already in use by another account.";
+            } else if (error.code === 'auth/weak-password') {
+                description = "The password is too weak. Please choose a stronger password.";
+            }
+            
+            toast({
+                title: "Registration Error",
+                description: description,
+                variant: "destructive",
+            })
+        }
     }
 
   return (
@@ -72,7 +126,7 @@ export default function MentorRegistrationPage() {
 
                     <div className="space-y-2">
                         <Label htmlFor="experience">Years of Experience</Label>
-                        <Input id="experience" name="experience" placeholder="e.g. 5 years" />
+                        <Input id="experience" name="experience" type="number" placeholder="e.g. 5" />
                     </div>
                     
                     <div className="space-y-2">
