@@ -28,6 +28,15 @@ export default function StudentRegistrationPage() {
         const email = data.email as string;
         const password = data.password as string;
 
+        if (!email.endsWith('@gmail.com')) {
+            toast({
+                title: "Invalid Email",
+                description: "Please use a @gmail.com address to register.",
+                variant: "destructive",
+            });
+            return;
+        }
+
         if (password !== data.confirmPassword) {
             toast({
                 title: "Error",
@@ -106,7 +115,7 @@ export default function StudentRegistrationPage() {
 
                     <div className="space-y-2">
                         <Label htmlFor="email">Email Address</Label>
-                        <Input id="email" name="email" type="email" placeholder="john.doe@university.edu" required />
+                        <Input id="email" name="email" type="email" placeholder="john.doe@gmail.com" required />
                     </div>
 
                     <div className="space-y-2 relative">
