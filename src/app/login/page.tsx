@@ -1,69 +1,62 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import LoginForm from '@/components/login-form';
-import { motion } from 'framer-motion';
 
-// This is a server component, so we can't use framer-motion directly here.
-// We will wrap the content in a client component or apply animations in LoginForm.
-// For now, LoginForm handles the animations.
+"use client";
+import { SignInPage, Testimonial } from "@/components/ui/sign-in";
 
-export default function LoginPage() {
+const sampleTestimonials: Testimonial[] = [
+  {
+    avatarSrc: "https://placehold.co/100x100.png",
+    name: "Sarah Chen",
+    handle: "@sarahdigital",
+    text: "Amazing platform! The user experience is seamless and the features are exactly what I needed."
+  },
+  {
+    avatarSrc: "https://placehold.co/100x100.png",
+    name: "Marcus Johnson",
+    handle: "@marcustech",
+    text: "This service has transformed how I work. Clean design, powerful features, and excellent support."
+  },
+  {
+    avatarSrc: "https://placehold.co/100x100.png",
+    name: "David Martinez",
+    handle: "@davidcreates",
+    text: "I've tried many platforms, but this one stands out. Intuitive, reliable, and genuinely helpful for productivity."
+  },
+];
+
+const SignInPageDemo = () => {
+  const handleSignIn = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const data = Object.fromEntries(formData.entries());
+    console.log("Sign In submitted:", data);
+    alert(`Sign In Submitted! Check the browser console for form data.`);
+  };
+
+  const handleGoogleSignIn = () => {
+    console.log("Continue with Google clicked");
+    alert("Continue with Google clicked");
+  };
+  
+  const handleResetPassword = () => {
+    alert("Reset Password clicked");
+  }
+
+  const handleCreateAccount = () => {
+    alert("Create Account clicked");
+  }
+
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <Tabs defaultValue="student" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="student">Student</TabsTrigger>
-            <TabsTrigger value="mentor">Mentor</TabsTrigger>
-            <TabsTrigger value="admin">Institution</TabsTrigger>
-          </TabsList>
-          <TabsContent value="student">
-            <Card className="rounded-2xl shadow-2xl bg-card/70 backdrop-blur-sm border-border/20">
-              <CardHeader className="text-center">
-                <CardTitle className="text-2xl">Student Login</CardTitle>
-                <CardDescription>
-                  Enter your credentials to access your dashboard.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <LoginForm />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="mentor">
-            <Card className="rounded-2xl shadow-2xl bg-card/70 backdrop-blur-sm border-border/20">
-              <CardHeader className="text-center">
-                <CardTitle className="text-2xl">Mentor Login</CardTitle>
-                <CardDescription>
-                  Welcome back, mentor.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <LoginForm />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="admin">
-            <Card className="rounded-2xl shadow-2xl bg-card/70 backdrop-blur-sm border-border/20">
-              <CardHeader className="text-center">
-                <CardTitle className="text-2xl">Admin Login</CardTitle>
-                <CardDescription>
-                  Institution administration portal.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <LoginForm />
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </div>
+    <div className="bg-background text-foreground">
+      <SignInPage
+        heroImageSrc="https://placehold.co/1080x1920.png"
+        testimonials={sampleTestimonials}
+        onSignIn={handleSignIn}
+        onGoogleSignIn={handleGoogleSignIn}
+        onResetPassword={handleResetPassword}
+        onCreateAccount={handleCreateAccount}
+      />
     </div>
   );
-}
+};
+
+export default SignInPageDemo;

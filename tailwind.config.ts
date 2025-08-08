@@ -13,6 +13,7 @@ export default {
         body: ['Inter', 'sans-serif'],
         headline: ['Inter', 'sans-serif'],
         code: ['monospace'],
+        geist: ['Geist', 'sans-serif'],
       },
       colors: {
         background: 'hsl(var(--background))',
@@ -60,6 +61,8 @@ export default {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 4px)',
         sm: 'calc(var(--radius) - 8px)',
+        '2xl': 'calc(var(--radius) + 4px)',
+        '3xl': 'calc(var(--radius) + 8px)',
       },
       keyframes: {
         'accordion-down': {
@@ -78,10 +81,31 @@ export default {
             height: '0',
           },
         },
+        fadeSlideIn: {
+          to: {
+            opacity: '1',
+            transform: 'translateY(0)',
+          }
+        },
+        slideRightIn: {
+            to: {
+                opacity: '1',
+                transform: 'translateX(0)',
+            }
+        },
+        testimonialIn: {
+            to: {
+                opacity: '1',
+                transform: 'translateY(0) scale(1)',
+            }
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'fade-slide-in': 'fadeSlideIn 0.5s ease-out forwards',
+        'slide-right-in': 'slideRightIn 0.8s ease-out forwards',
+        'testimonial-in': 'testimonialIn 0.5s ease-out forwards',
       },
     },
   },
