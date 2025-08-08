@@ -4,10 +4,10 @@
  * @fileOverview A conversational AI flow for the AI Counselor chatbot.
  *
  * - streamCounselorResponse - A streaming flow that generates responses for the chatbot.
- * - CounselorInput - The input type for the counselor flow.
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'zod';
 
 // Define the structure for a single chat message
@@ -30,6 +30,7 @@ type CounselorInput = z.infer<typeof CounselorInputSchema>;
 const counselorPrompt = ai.definePrompt({
     name: 'counselorPrompt',
     input: { schema: CounselorInputSchema },
+    model: googleAI.model('gemini-1.5-flash-latest'),
     prompt: `You are an AI Counselor for EduPulse, a platform dedicated to student wellbeing. Your tone should be supportive, empathetic, and helpful. You are talking to a student.
 
     - Acknowledge their feelings.
