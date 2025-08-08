@@ -34,13 +34,8 @@ const sampleTestimonials: Testimonial[] = [
 const SignInPageDemo = () => {
   const router = useRouter();
   const { toast } = useToast();
-
-  const handleSignIn = (role: string) => async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const email = formData.get('email') as string;
-    const password = formData.get('password') as string;
-
+  
+  const handleSignIn = async (role: 'Student' | 'Mentor' | 'Admin', { email, password }: { email: string, password?: string }) => {
     if (!email || !password) {
       toast({ title: "Error", description: "Email and password are required.", variant: "destructive" });
       return;
@@ -55,12 +50,13 @@ const SignInPageDemo = () => {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      // Check user role
       const studentDocRef = doc(db, "students", user.uid);
       const mentorDocRef = doc(db, "mentors", user.uid);
 
-      const studentDoc = await getDoc(studentDocRef);
-      const mentorDoc = await getDoc(mentorDocRef);
+      const [studentDoc, mentorDoc] = await Promise.all([
+          getDoc(studentDocRef),
+          getDoc(mentorDocRef)
+      ]);
 
       if (role === 'Student' && studentDoc.exists()) {
         toast({ title: "Success", description: "Logged in as Student." });
@@ -77,7 +73,7 @@ const SignInPageDemo = () => {
       }
     } catch (error: any) {
       console.error("Firebase Sign-In Error:", error);
-       let description = "Invalid email or password.";
+       let description = "An unknown error occurred.";
        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
             description = "Invalid email or password. Please try again.";
         }
@@ -107,13 +103,13 @@ const SignInPageDemo = () => {
         <TabsTrigger value="admin"><School className="mr-2 h-4 w-4" />Institution</TabsTrigger>
       </TabsList>
       <TabsContent value="student">
-        <LoginForm onSignIn={handleSignIn('Student')} />
+        <LoginForm onSignIn={(creds) => handleSignIn('Student', creds)} />
       </TabsContent>
       <TabsContent value="mentor">
-        <LoginForm onSignIn={handleSignIn('Mentor')} />
+        <LoginForm onSignIn={(creds) => handleSignIn('Mentor', creds)} />
       </TabsContent>
       <TabsContent value="admin">
-        <LoginForm onSignIn={handleSignIn('Admin')} />
+        <LoginForm onSignIn={(creds) => handleSignIn('Admin', creds)} />
       </TabsContent>
     </Tabs>
   );
@@ -121,7 +117,7 @@ const SignInPageDemo = () => {
   return (
     <div className="bg-background text-foreground">
       <SignInPage
-        heroImageSrc="https://placehold.co/1080x1920.png"
+        heroImageSrc="https://firebasestorage.googleapis.com/v0/b/firebase-studio-demos.appspot.com/o/projects%2Fstudio-edupulse%2F12534f3b8908f51a37c3858c892b1b3b.png?alt=media&token=48028a49-99e5-4a58-8684-2a138031d24c"
         testimonials={sampleTestimonials}
         onGoogleSignIn={handleGoogleSignIn}
         onResetPassword={handleResetPassword}

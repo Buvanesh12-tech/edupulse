@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
+import { useState } from 'react';
 
 const formVariants = {
   hidden: { opacity: 0 },
@@ -18,21 +19,38 @@ const inputVariants = {
 };
 
 interface LoginFormProps {
-    onSignIn: (event: React.FormEvent<HTMLFormElement>) => void;
+    onSignIn: (credentials: {email: string, password?: string}) => void;
 }
 
 export default function LoginForm({ onSignIn }: LoginFormProps) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onSignIn({ email, password });
+  }
+
   return (
     <motion.form
       variants={formVariants}
       initial="hidden"
       animate="visible"
       className="space-y-4 pt-4"
-      onSubmit={onSignIn}
+      onSubmit={handleSubmit}
     >
       <motion.div variants={inputVariants} className="space-y-2">
         <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" placeholder="m@example.com" required className="bg-input/50"/>
+        <Input 
+          id="email" 
+          name="email" 
+          type="email" 
+          placeholder="m@example.com" 
+          required 
+          className="bg-input/50"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
       </motion.div>
       <motion.div variants={inputVariants} className="space-y-2">
         <div className="flex items-center">
@@ -41,7 +59,15 @@ export default function LoginForm({ onSignIn }: LoginFormProps) {
             Forgot your password?
           </Link>
         </div>
-        <Input id="password" name="password" type="password" required className="bg-input/50"/>
+        <Input 
+          id="password" 
+          name="password" 
+          type="password" 
+          required 
+          className="bg-input/50"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
       </motion.div>
       <motion.div variants={inputVariants}>
         <Button type="submit" className="w-full">
