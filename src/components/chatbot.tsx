@@ -17,11 +17,11 @@ interface ChatMessage {
     content: string;
 }
 
+const initialMessage: ChatMessage = { role: 'assistant', content: "Hello! I'm your AI counselor. How are you feeling today? I can offer advice, answer questions about stress, or help you connect with your mentor." };
+
 export const Chatbot: React.FC = () => {
     const [isOpen, setIsOpen] = React.useState(false);
-    const [messages, setMessages] = React.useState<ChatMessage[]>([
-        { role: 'assistant', content: "Hello! I'm your AI counselor. How are you feeling today? I can offer advice, answer questions about stress, or help you connect with your mentor." }
-    ]);
+    const [messages, setMessages] = React.useState<ChatMessage[]>([initialMessage]);
     const [input, setInput] = React.useState("");
     const [isLoading, setIsLoading] = React.useState(false);
     const { toast } = useToast();
@@ -36,9 +36,12 @@ export const Chatbot: React.FC = () => {
         setIsLoading(true);
 
         try {
+            // Filter out the initial message before sending to the AI
+            const historyForAI = newMessages.slice(1);
+
             const stream = await streamCounselorResponse({
-                history: messages,
-                message: input,
+                history: historyForAI.slice(0, -1), // Send all but the last message as history
+                message: userMessage.content,
             });
 
             let assistantResponse = "";
@@ -66,13 +69,7 @@ export const Chatbot: React.FC = () => {
                 description: "The AI counselor is currently unavailable. Please try again later.",
                 variant: "destructive",
             });
-            setMessages(prev => {
-                // remove the user's message if the call fails
-                if (prev.length > 0 && prev[prev.length - 1].role === 'user') {
-                    return prev.slice(0, -1);
-                }
-                return prev;
-            });
+             setMessages(prev => prev.slice(0, -1));
         } finally {
             setIsLoading(false);
         }
