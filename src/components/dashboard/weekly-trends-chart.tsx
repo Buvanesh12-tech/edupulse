@@ -1,3 +1,4 @@
+
 "use client"
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -61,3 +62,5 @@ export function WeeklyTrendsChart() {
     </Card>
   )
 }
+
+    

@@ -19,7 +19,7 @@ export function StudentDashboard() {
   const [audioSrc, setAudioSrc] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
     
-  const displayName = userData?.firstName ? `${userData.firstName} ${userData.lastName.charAt(0)}.` : 'Student';
+  const displayName = userData?.firstName ? `${userData.firstName}` : 'Student';
 
   const handleReadAloud = async () => {
     const textToRead = `
@@ -153,3 +153,5 @@ export function StudentDashboard() {
     </div>
   )
 }
+
+    
