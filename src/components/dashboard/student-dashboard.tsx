@@ -14,6 +14,7 @@ import { textToSpeech } from "@/ai/flows/text-to-speech";
 import { Volume2, BookOpen, UserCheck, BarChart3, CalendarClock } from "lucide-react";
 import { QuickStatCard } from "./quick-stat-card";
 import { EmotionStatusCard } from "./emotion-status-card";
+import { AcademicPerformanceChart } from "./academic-performance-chart";
 
 export function StudentDashboard() {
   const { user, userData, loading } = useAuth();
@@ -66,6 +67,7 @@ export function StudentDashboard() {
         <QuickStatCard title="Attendance" value="95%" icon={UserCheck} />
         <QuickStatCard title="Average Grade" value="B+" icon={BookOpen} />
         <QuickStatCard title="Upcoming" value="Math Exam" icon={CalendarClock} />
+        <QuickStatCard title="Wellbeing" value="Calm" icon={BarChart3} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -108,49 +110,7 @@ export function StudentDashboard() {
 
         {/* Middle Column */}
         <div className="lg:col-span-2 space-y-8">
-            <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
-                <CardHeader>
-                    <CardTitle>Upcoming Check-in</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="flex items-center gap-4 mb-4">
-                        <Image src="https://placehold.co/150x100.png" width={150} height={100} alt="Hospital" className="rounded-lg" data-ai-hint="school building" />
-                        <div>
-                            <h4 className="font-semibold">EduPulse Mentorship Center</h4>
-                            <p className="text-sm text-muted-foreground">Virtual Meeting</p>
-                        </div>
-                    </div>
-                     <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-                        <div className="flex items-center gap-3">
-                           <Avatar className="w-10 h-10">
-                                <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="mentor portrait" />
-                                <AvatarFallback>EW</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <p className="font-semibold">Dr. Emilia Winson</p>
-                                <p className="text-sm text-muted-foreground">Mentor</p>
-                            </div>
-                        </div>
-                        <Button variant="secondary">Video Call</Button>
-                    </div>
-                    <div className="flex justify-between text-sm mt-4">
-                        <span>14 Mar 2024</span>
-                        <span>09:00 pm</span>
-                    </div>
-                    <div className="mt-4 space-y-2">
-                      <Button onClick={handleReadAloud} disabled={isGenerating} className="w-full">
-                        <Volume2 className="mr-2 h-4 w-4" />
-                        {isGenerating ? 'Generating...' : 'Read Aloud'}
-                      </Button>
-                      {audioSrc && (
-                        <audio controls autoPlay className="w-full">
-                          <source src={audioSrc} type="audio/wav" />
-                          Your browser does not support the audio element.
-                        </audio>
-                      )}
-                    </div>
-                </CardContent>
-            </Card>
+            <AcademicPerformanceChart />
             <WeeklyTrendsChart />
         </div>
       </div>
