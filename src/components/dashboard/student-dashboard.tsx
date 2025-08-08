@@ -109,7 +109,7 @@ export function StudentDashboard() {
                         </div>
                         <Button variant="link" className="w-full">See More Schedule &rarr;</Button>
                     </div>
-                </d</CardContent>
+                </CardContent>
             </Card>
         </div>
 
