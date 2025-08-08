@@ -50,7 +50,7 @@ export default function LoginForm({ onSignIn }: LoginFormProps) {
       </motion.div>
       <motion.p variants={inputVariants} className="text-center text-sm text-muted-foreground">
         Don't have an account?{' '}
-        <Link href="/register/institution" className="underline hover:text-primary">
+        <Link href="/register" className="underline hover:text-primary">
           Sign up
         </Link>
       </motion.p>
