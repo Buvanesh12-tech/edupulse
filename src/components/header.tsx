@@ -5,10 +5,12 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Button } from './ui/button';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
-import { Menu, BarChart, Users, MessageSquare, FileText, LogOut, HeartHandshake, AreaChart } from 'lucide-react';
+import { Menu, BarChart, Users, MessageSquare, FileText, LogOut, HeartHandshake, AreaChart, Bell, Calendar, Award, AlertTriangle } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { EduPulseLogo } from './edupulse-logo';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { Avatar, AvatarFallback } from './ui/avatar';
 
 const navItems = [
   { name: 'Overview', href: '/dashboard', icon: BarChart },
@@ -19,10 +21,67 @@ const navItems = [
   { name: 'Reports', href: '/reports', icon: FileText },
 ];
 
+const notifications = [
+    {
+        icon: Calendar,
+        title: "Meeting Scheduled",
+        description: "Your mentor scheduled a meeting for tomorrow at 10:00 AM.",
+        time: "2m ago"
+    },
+    {
+        icon: AlertTriangle,
+        title: "Low Attendance",
+        description: "You have had low attendance for the past 2 weeks. Please check in.",
+        time: "1h ago"
+    },
+    {
+        icon: Award,
+        title: "Grades Improved!",
+        description: "Congratulations! Your overall grade has improved by 5% this month.",
+        time: "1d ago"
+    }
+]
+
+const NotificationBell = () => (
+    <Popover>
+        <PopoverTrigger asChild>
+            <motion.div whileHover={{ y: -2 }}>
+                <Button variant="ghost" size="icon" aria-label="Notifications">
+                    <Bell className="h-5 w-5" />
+                </Button>
+            </motion.div>
+        </PopoverTrigger>
+        <PopoverContent className="w-80" align="end">
+            <div className="p-2">
+                <h3 className="font-semibold text-lg mb-4">Notifications</h3>
+                <div className="space-y-4">
+                    {notifications.map((notification, index) => (
+                        <div key={index} className="flex items-start gap-4">
+                            <Avatar className="w-8 h-8 mt-1">
+                                <AvatarFallback className="bg-primary/10 text-primary">
+                                    <notification.icon className="w-4 h-4" />
+                                </AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <p className="font-semibold text-sm">{notification.title}</p>
+                                <p className="text-xs text-muted-foreground">{notification.description}</p>
+                                <p className="text-xs text-muted-foreground/70 mt-1">{notification.time}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+                 <Button variant="link" className="w-full mt-4">View all notifications</Button>
+            </div>
+        </PopoverContent>
+    </Popover>
+);
+
+
 export default function Header() {
   const pathname = usePathname();
 
   const isLandingPage = pathname === '/';
+  const isLoginPage = pathname.startsWith('/login') || pathname.startsWith('/register');
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -32,7 +91,7 @@ export default function Header() {
             <EduPulseLogo className="h-6 w-6 text-primary" />
             <span className="font-bold sm:inline-block">EduPulse</span>
           </Link>
-          {!isLandingPage && (
+          {!isLandingPage && !isLoginPage && (
             <nav className="hidden items-center space-x-6 text-sm font-medium md:flex">
               {navItems.map((item) => (
                 <motion.div key={item.name} className="relative" whileHover="hover">
@@ -55,7 +114,7 @@ export default function Header() {
         </div>
 
         <div className="flex flex-1 items-center justify-end space-x-2">
-          { isLandingPage ? (
+          { isLandingPage || isLoginPage ? (
              <nav className="flex items-center gap-2">
                 <Button variant="ghost" asChild>
                   <Link href="/login">Login</Link>
@@ -92,6 +151,7 @@ export default function Header() {
               </Sheet>
             </div>
             <nav className="hidden md:flex items-center gap-2">
+              <NotificationBell />
               <motion.div whileHover={{ y: -2 }}>
                 <Button variant="ghost" size="icon" aria-label="Logout">
                   <LogOut className="h-5 w-5" />
