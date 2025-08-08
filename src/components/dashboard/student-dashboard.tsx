@@ -15,6 +15,7 @@ import { Volume2, BookOpen, UserCheck, BarChart3, CalendarClock } from "lucide-r
 import { QuickStatCard } from "./quick-stat-card";
 import { EmotionStatusCard } from "./emotion-status-card";
 import { AcademicPerformanceChart } from "./academic-performance-chart";
+import { Chatbot } from "../chatbot";
 
 export function StudentDashboard() {
   const { user, userData, loading } = useAuth();
@@ -44,6 +45,7 @@ export function StudentDashboard() {
 
 
   return (
+    <>
     <div className="container mx-auto py-10 px-4 md:px-6">
        <header className="mb-8 flex justify-between items-center">
         <div className="flex items-center gap-4">
@@ -115,5 +117,7 @@ export function StudentDashboard() {
         </div>
       </div>
     </div>
+    <Chatbot />
+    </>
   )
 }
