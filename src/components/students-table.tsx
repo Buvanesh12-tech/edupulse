@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -5,15 +6,21 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { collection, getDocs, DocumentData } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const students = [
-  { id: 1, name: "Alice Johnson", grade: "10th", emotion: "😊 Happy", risk: "Low" },
-  { id: 2, name: "Bob Williams", grade: "11th", emotion: "😐 Neutral", risk: "Low" },
-  { id: 3, name: "Charlie Brown", grade: "9th", emotion: "😢 Sad", risk: "High" },
-  { id: 4, name: "Diana Miller", grade: "12th", emotion: "😠 Angry", risk: "Medium" },
-  { id: 5, name: "Ethan Davis", grade: "10th", emotion: "😊 Happy", risk: "Low" },
-  { id: 6, name: "Fiona Wilson", grade: "11th", emotion: "😟 Anxious", risk: "Medium" },
-];
+interface Student extends DocumentData {
+  id: string;
+  firstName: string;
+  lastName: string;
+  grade: string;
+  // These are placeholders for now
+  emotion: string;
+  risk: string;
+  attendance: string;
+}
 
 const getRiskVariant = (risk: string) => {
     switch (risk.toLowerCase()) {
@@ -25,6 +32,39 @@ const getRiskVariant = (risk: string) => {
 }
 
 export default function StudentsTable() {
+    const [students, setStudents] = useState<Student[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchStudents = async () => {
+            setLoading(true);
+            const querySnapshot = await getDocs(collection(db, "students"));
+            const studentsData = querySnapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data(),
+                // Placeholder data
+                emotion: "😊",
+                risk: "Low",
+                attendance: "95%",
+            })) as Student[];
+            setStudents(studentsData);
+            setLoading(false);
+        };
+
+        fetchStudents();
+    }, []);
+
+    if (loading) {
+        return (
+            <div className="rounded-2xl border border-border/20 bg-card/50 backdrop-blur-sm shadow-lg overflow-hidden p-4 space-y-2">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+            </div>
+        )
+    }
+
     return (
         <div className="rounded-2xl border border-border/20 bg-card/50 backdrop-blur-sm shadow-lg overflow-hidden">
             <Table>
@@ -32,6 +72,7 @@ export default function StudentsTable() {
                     <TableRow>
                         <TableHead>Name</TableHead>
                         <TableHead>Grade</TableHead>
+                        <TableHead>Attendance</TableHead>
                         <TableHead>Current Emotion</TableHead>
                         <TableHead>Risk Level</TableHead>
                         <TableHead></TableHead>
@@ -47,8 +88,9 @@ export default function StudentsTable() {
                             transition={{ delay: index * 0.05 }}
                             whileHover={{ scale: 1.01, zIndex: 10, boxShadow: '0 10px 20px rgba(0,0,0,0.2)' }}
                         >
-                            <TableCell className="font-medium">{student.name}</TableCell>
+                            <TableCell className="font-medium">{`${student.firstName} ${student.lastName}`}</TableCell>
                             <TableCell>{student.grade}</TableCell>
+                            <TableCell>{student.attendance}</TableCell>
                             <TableCell>{student.emotion}</TableCell>
                             <TableCell>
                                 <Badge variant={getRiskVariant(student.risk)}>{student.risk}</Badge>

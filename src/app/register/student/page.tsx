@@ -56,6 +56,7 @@ export default function StudentRegistrationPage() {
                 uid: user.uid,
                 firstName: data.firstName,
                 lastName: data.lastName,
+                grade: data.grade,
                 email: email,
                 institutionId: data.institutionId,
                 createdAt: new Date(),
@@ -111,6 +112,11 @@ export default function StudentRegistrationPage() {
                             <Label htmlFor="lastName">Last Name</Label>
                             <Input id="lastName" name="lastName" placeholder="Doe" required />
                         </div>
+                    </div>
+
+                     <div className="space-y-2">
+                        <Label htmlFor="grade">Grade</Label>
+                        <Input id="grade" name="grade" placeholder="e.g. 10th" required />
                     </div>
 
                     <div className="space-y-2">
