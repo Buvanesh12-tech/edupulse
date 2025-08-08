@@ -18,6 +18,7 @@ export function WeeklyTrendsChart() {
   const [data, setData] = useState(initialData);
 
   useEffect(() => {
+    // Generate random data only on the client side after the initial render
     setData(initialData.map(d => ({ ...d, total: Math.floor(Math.random() * 8) + 1 })));
   }, []);
 
