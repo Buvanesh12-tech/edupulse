@@ -8,17 +8,53 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, Eye, EyeOff, Heart, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
+import { db } from "@/lib/firebase";
+import { collection, addDoc } from "firebase/firestore";
+
 
 export default function StudentRegistrationPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const router = useRouter();
+    const { toast } = useToast();
 
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         const data = Object.fromEntries(formData.entries());
-        console.log("Student Registration submitted:", data);
-        alert("Student Account Created! Check the browser console for form data.");
+
+        if (data.password !== data.confirmPassword) {
+            toast({
+                title: "Error",
+                description: "Passwords do not match.",
+                variant: "destructive",
+            });
+            return;
+        }
+
+        try {
+            await addDoc(collection(db, "students"), {
+                firstName: data.firstName,
+                lastName: data.lastName,
+                email: data.email,
+                institutionId: data.institutionId,
+                createdAt: new Date(),
+            });
+            toast({
+                title: "Account Created!",
+                description: "Your student account has been successfully created. Please log in.",
+            });
+            router.push('/login');
+        } catch (error) {
+            console.error("Error adding document: ", error);
+            toast({
+                title: "Error",
+                description: "Something went wrong. Please try again.",
+                variant: "destructive",
+            })
+        }
     }
 
   return (
