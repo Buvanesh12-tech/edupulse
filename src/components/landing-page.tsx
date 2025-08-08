@@ -77,11 +77,11 @@ export default function LandingPage() {
                 transition={{ delay: 1.2 }}
               >
               <Image
-                src="https://placehold.co/600x400.png"
+                src="https://firebasestorage.googleapis.com/v0/b/firebase-studio-demos.appspot.com/o/projects%2Fstudio-edupulse%2F12534f3b8908f51a37c3858c892b1b3b.png?alt=media&token=48028a49-99e5-4a58-8684-2a138031d24c"
                 width="600"
                 height="400"
-                alt="Hero"
-                data-ai-hint="student wellness abstract"
+                alt="Hero image showing a student using EduPulse on a laptop in a classroom with a teacher."
+                data-ai-hint="student classroom"
                 className="object-cover w-full h-full"
               />
               </motion.div>
