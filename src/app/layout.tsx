@@ -5,7 +5,7 @@ import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/header';
 
 export const metadata: Metadata = {
-  title: 'EduPulse',
+  title: 'WellTrack',
   description: 'Emotion tracking and mentorship dashboard.',
 };
 
@@ -23,6 +23,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
+        <link href="https://fonts.cdnfonts.com/css/geist-sans" rel="stylesheet" />
       </head>
       <body className={cn('font-body antialiased min-h-screen bg-background font-sans')}>
         <div className="relative flex min-h-screen flex-col">
