@@ -16,6 +16,7 @@ import { Chatbot } from "../chatbot";
 import Link from "next/link";
 import { MentorChat } from "./mentor-chat";
 import { ImageCheckInCard } from "./image-check-in-card";
+import { VoiceJournalCard } from "./voice-journal-card";
 
 export function StudentDashboard() {
   const { user, userData, loading } = useAuth();
@@ -97,6 +98,7 @@ export function StudentDashboard() {
         {/* Left Column */}
         <div className="lg:col-span-1 space-y-8">
             <ImageCheckInCard />
+            <VoiceJournalCard />
             <EmotionStatusCard />
             <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
                 <CardHeader>
