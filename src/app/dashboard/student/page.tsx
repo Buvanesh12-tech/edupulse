@@ -12,6 +12,7 @@ import { EmotionStatusCard } from "@/components/dashboard/emotion-status-card";
 import { MentorChat } from "@/components/dashboard/mentor-chat";
 import { WeeklyTrendsChart } from "@/components/dashboard/weekly-trends-chart";
 import ImageCheckInCard from "@/components/dashboard/image-check-in-card";
+import VoiceJournalCard from "@/components/dashboard/voice-journal-card";
 
 const actionCards = [
     {
@@ -107,10 +108,13 @@ export default function StudentDashboardPage() {
                      <motion.div custom={3} variants={cardVariants} initial="hidden" animate="visible">
                         <EmotionStatusCard />
                     </motion.div>
-                     <motion.div custom={4} variants={cardVariants} initial="hidden" animate="visible">
+                    <motion.div custom={4} variants={cardVariants} initial="hidden" animate="visible">
+                        <VoiceJournalCard />
+                    </motion.div>
+                     <motion.div custom={5} variants={cardVariants} initial="hidden" animate="visible">
                         <ImageCheckInCard />
                     </motion.div>
-                    <motion.div custom={5} variants={cardVariants} initial="hidden" animate="visible">
+                    <motion.div custom={6} variants={cardVariants} initial="hidden" animate="visible">
                         <WellbeingScore />
                     </motion.div>
                 </div>
