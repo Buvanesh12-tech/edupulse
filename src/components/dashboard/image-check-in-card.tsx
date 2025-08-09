@@ -29,11 +29,16 @@ export default function ImageCheckInCard() {
         setModelsLoaded(true);
       } catch (error) {
         console.error("Model loading failed:", error);
+        toast({
+            title: "Model Loading Failed",
+            description: "The AI models for facial analysis could not be loaded. Please refresh the page.",
+            variant: "destructive"
+        });
         setModelsLoaded(false);
       }
     };
     loadModels();
-  }, []);
+  }, [toast]);
 
   const startCamera = async () => {
     try {
@@ -57,9 +62,10 @@ export default function ImageCheckInCard() {
     if (videoRef.current && videoRef.current.srcObject) {
       const stream = videoRef.current.srcObject as MediaStream;
       stream.getTracks().forEach(track => track.stop());
-      setCameraActive(false);
-      setDetectedEmotion(null);
+      videoRef.current.srcObject = null;
     }
+    setCameraActive(false);
+    setDetectedEmotion(null);
   }
 
   const handleAnalyzeEmotion = async () => {
@@ -103,7 +109,7 @@ export default function ImageCheckInCard() {
       </CardHeader>
 
       <CardContent className="flex flex-col items-center gap-4">
-        {!modelsLoaded && (
+        {!modelsLoaded && !toast && (
             <Alert variant="destructive">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Model Loading Failed</AlertTitle>
@@ -123,7 +129,7 @@ export default function ImageCheckInCard() {
         </div>
         
         <div className="w-full grid grid-cols-2 gap-4">
-             <Button onClick={cameraActive ? stopCamera : startCamera} variant="outline">
+             <Button onClick={cameraActive ? stopCamera : startCamera} variant="outline" disabled={!modelsLoaded}>
                 {cameraActive ? "Stop Camera" : "Start Camera"}
              </Button>
              <Button onClick={handleAnalyzeEmotion} disabled={!cameraActive || isLoading || !modelsLoaded}>
