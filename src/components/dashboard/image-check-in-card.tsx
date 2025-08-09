@@ -21,8 +21,10 @@ export default function ImageCheckInCard() {
   useEffect(() => {
     const loadModels = async () => {
       try {
-        await faceapi.nets.tinyFaceDetector.loadFromUri("/models");
-        await faceapi.nets.faceExpressionNet.loadFromUri("/models");
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri("/models"),
+          faceapi.nets.faceExpressionNet.loadFromUri("/models")
+        ]);
         setIsModelLoaded(true);
       } catch (err) {
         console.error("Error loading models", err);
