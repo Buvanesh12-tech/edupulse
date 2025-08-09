@@ -6,13 +6,16 @@ import { motion } from 'framer-motion';
 import { Button } from './ui/button';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
 import { Menu, BarChart, Users, MessageSquare, FileText, LogOut, HeartHandshake, AreaChart, Bell, Calendar, Award, AlertTriangle, Home, BookUser, Smile, SettingsIcon, Columns2 } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { EduPulseLogo } from './edupulse-logo';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { useAuth } from '@/hooks/use-auth';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
+import { signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 const mentorNavItems = [
   { name: 'Overview', href: '/dashboard', icon: BarChart },
@@ -88,6 +91,8 @@ const NotificationBell = () => (
 
 export default function Header() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { toast } = useToast();
   const { user, userData, loading } = useAuth();
 
   const isLandingPage = pathname === '/';
@@ -96,6 +101,24 @@ export default function Header() {
   const navItems = userData?.role === 'student' ? studentNavItems : mentorNavItems;
   const displayName = userData?.fullName || userData?.firstName || 'User';
   const displayInitials = displayName.charAt(0).toUpperCase();
+
+  const handleSignOut = async () => {
+    try {
+        await signOut(auth);
+        toast({
+            title: "Logged Out",
+            description: "You have been successfully signed out.",
+        });
+        router.push('/login');
+    } catch (error) {
+        console.error("Error signing out: ", error);
+        toast({
+            title: "Error",
+            description: "Failed to log out. Please try again.",
+            variant: "destructive"
+        })
+    }
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -192,7 +215,7 @@ export default function Header() {
                         </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem>
+                    <DropdownMenuItem onSelect={handleSignOut}>
                         <LogOut className="mr-2 h-4 w-4" />
                         <span>Log out</span>
                     </DropdownMenuItem>
