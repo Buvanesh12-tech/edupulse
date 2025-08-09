@@ -14,7 +14,7 @@ import { AcademicPerformanceChart } from "./academic-performance-chart";
 import { Chatbot } from "../chatbot";
 import Link from "next/link";
 import { MentorChat } from "./mentor-chat";
-import { ImageCheckInCard } from "./image-check-in-card";
+import ImageCheckInCard from "./image-check-in-card";
 import { VoiceJournalCard } from "./voice-journal-card";
 
 export function StudentDashboard() {
