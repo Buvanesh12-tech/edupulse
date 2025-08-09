@@ -183,13 +183,16 @@ export default function VoiceJournalCard() {
                             </div>
                         )}
                         {transcript && !isLoading && (
-                            <Textarea 
-                                placeholder="Your transcribed text..."
-                                value={transcript}
-                                readOnly
-                                rows={4}
-                                className="bg-background/70"
-                            />
+                            <div>
+                                <h4 className="text-sm font-semibold mb-2">Your voice translated to text:</h4>
+                                <Textarea 
+                                    placeholder="Your transcribed text..."
+                                    value={transcript}
+                                    readOnly
+                                    rows={4}
+                                    className="bg-background/70"
+                                />
+                            </div>
                         )}
                     </div>
                 )}
