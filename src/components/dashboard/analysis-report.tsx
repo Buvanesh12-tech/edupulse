@@ -1,9 +1,9 @@
 
 "use client";
 
-import { AnalyzeStudentProgressOutput } from "@/ai/flows/analyze-student-progress";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { BrainCircuit, LoaderCircle, Sparkles, Target, Lightbulb, TrendingUp, TrendingDown } from "lucide-react";
+import type { AnalyzeStudentProgressOutput } from "@/ai/flows/types";
 
 interface AnalysisReportProps {
     analysis: AnalyzeStudentProgressOutput | null;

@@ -8,10 +8,11 @@ import { EmotionTrendChart } from "@/components/dashboard/emotion-trend-chart";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { analyzeStudentProgress, AnalyzeStudentProgressOutput } from "@/ai/flows/analyze-student-progress";
+import { analyzeStudentProgress } from "@/ai/flows/analyze-student-progress";
 import { AnalysisReport } from "@/components/dashboard/analysis-report";
 import { BrainCircuit, LoaderCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import type { AnalyzeStudentProgressOutput } from "@/ai/flows/types";
 
 // Mock data for demonstration
 const mockAcademicRecords = [

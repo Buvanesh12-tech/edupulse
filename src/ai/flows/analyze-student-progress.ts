@@ -4,44 +4,10 @@
  * @fileOverview A flow for analyzing a student's progress based on academic and emotional data.
  *
  * - analyzeStudentProgress - A function that triggers the student analysis flow.
- * - AnalyzeStudentProgressInput - The input type for the analysis flow.
- * - AnalyzeStudentProgressOutput - The return type for the analysis flow.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'zod';
-
-// Define the structure for individual academic records
-const AcademicRecordSchema = z.object({
-  subject: z.string().describe('The academic subject, e.g., "Math", "Science".'),
-  score: z.number().describe('The numerical score or grade.'),
-  assessmentType: z.string().describe('The type of assessment, e.g., "Midterm Exam", "Homework".'),
-});
-
-// Define the structure for individual emotion check-ins
-const EmotionRecordSchema = z.object({
-  date: z.string().describe('The date of the check-in.'),
-  emotion: z.string().describe('The emotion reported by the student, e.g., "Happy", "Anxious", "Stressed".'),
-  notes: z.string().optional().describe('Optional notes from the student for that check-in.'),
-});
-
-// Define the input schema for the analysis flow
-const AnalyzeStudentProgressInputSchema = z.object({
-  studentName: z.string().describe("The student's full name."),
-  academicRecords: z.array(AcademicRecordSchema).describe("An array of the student's academic records."),
-  emotionHistory: z.array(EmotionRecordSchema).describe("An array of the student's recent emotion check-ins."),
-  teacherNotes: z.array(z.string()).optional().describe("Optional notes from teachers or mentors."),
-});
-export type AnalyzeStudentProgressInput = z.infer<typeof AnalyzeStudentProgressInputSchema>;
-
-// Define the output schema for the analysis flow
-const AnalyzeStudentProgressOutputSchema = z.object({
-  overallSummary: z.string().describe("A brief, high-level summary of the student's current progress and wellbeing."),
-  identifiedStrengths: z.array(z.string()).describe("A list of identified strengths in academics or personal growth."),
-  potentialChallenges: z.array(z.string()).describe("A list of potential challenges or areas needing attention."),
-  recommendedActions: z.array(z.string()).describe("A concrete, actionable step the mentor can take to support the student."),
-});
-export type AnalyzeStudentProgressOutput = z.infer<typeof AnalyzeStudentProgressOutputSchema>;
+import { AnalyzeStudentProgressInputSchema, AnalyzeStudentProgressOutputSchema, AnalyzeStudentProgressInput, AnalyzeStudentProgressOutput } from './types';
 
 
 /**
