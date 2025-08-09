@@ -26,7 +26,7 @@ const EmotionRecordSchema = z.object({
 });
 
 // Define the input schema for the analysis flow
-export const AnalyzeStudentProgressInputSchema = z.object({
+const AnalyzeStudentProgressInputSchema = z.object({
   studentName: z.string().describe("The student's full name."),
   academicRecords: z.array(AcademicRecordSchema).describe("An array of the student's academic records."),
   emotionHistory: z.array(EmotionRecordSchema).describe("An array of the student's recent emotion check-ins."),
@@ -35,7 +35,7 @@ export const AnalyzeStudentProgressInputSchema = z.object({
 export type AnalyzeStudentProgressInput = z.infer<typeof AnalyzeStudentProgressInputSchema>;
 
 // Define the output schema for the analysis flow
-export const AnalyzeStudentProgressOutputSchema = z.object({
+const AnalyzeStudentProgressOutputSchema = z.object({
   overallSummary: z.string().describe("A brief, high-level summary of the student's current progress and wellbeing."),
   identifiedStrengths: z.array(z.string()).describe("A list of identified strengths in academics or personal growth."),
   potentialChallenges: z.array(z.string()).describe("A list of potential challenges or areas needing attention."),
