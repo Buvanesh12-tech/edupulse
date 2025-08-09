@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
+const MODEL_URL = 'https://firebasestorage.googleapis.com/v0/b/firebase-studio-demos.appspot.com/o/models%2Fface-api-models%2F?alt=media&token=8dmodels';
+
 export default function ImageCheckInCard() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isModelLoaded, setIsModelLoaded] = useState(false);
@@ -21,8 +23,8 @@ export default function ImageCheckInCard() {
     const loadModels = async () => {
       try {
         await Promise.all([
-            faceapi.nets.tinyFaceDetector.loadFromUri("/models"),
-            faceapi.nets.faceExpressionNet.loadFromUri("/models"),
+            faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+            faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL),
         ]);
         setIsModelLoaded(true);
       } catch (err) {
