@@ -36,7 +36,7 @@ const mockTeacherNotes = [
 export default function StudentProfilePage({ params }: { params: { id: string } }) {
     // In a real app, you would fetch student data based on params.id
     const student = {
-        id: params.id,
+        id: "3",
         name: "Charlie Brown",
         initials: "CB",
         grade: "9th Grade",
