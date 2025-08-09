@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-const MODEL_URL = 'https://firebasestorage.googleapis.com/v0/b/firebase-studio-demos.appspot.com/o/models%2Fface-api-models%2F?alt=media&token=8dmodels';
+const MODEL_URL = '/models';
 
 export default function ImageCheckInCard() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
