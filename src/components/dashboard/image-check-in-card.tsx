@@ -9,14 +9,15 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-const MODEL_URL = '/models';
+const MODEL_URL = 'https://firebasestorage.googleapis.com/v0/b/firebase-studio-demos.appspot.com/o/models%2Fface-api-models%2F';
 
 export default function ImageCheckInCard() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [modelsLoaded, setModelsLoaded] = useState(false);
-  const [cameraActive, setCameraActive] = useState(false);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [detectedEmotion, setDetectedEmotion] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isLoadingModels, setIsLoadingModels] = useState(true);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -35,56 +36,69 @@ export default function ImageCheckInCard() {
             variant: "destructive"
         });
         setModelsLoaded(false);
+      } finally {
+        setIsLoadingModels(false);
       }
     };
     loadModels();
   }, [toast]);
+  
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({video: true});
+        setHasCameraPermission(true);
 
-  const startCamera = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
       }
-      setCameraActive(true);
-      setDetectedEmotion(null);
-    } catch (err) {
-      console.error("Camera access denied", err);
-      toast({
-        title: "Camera Access Denied",
-        description: "Please enable camera permissions in your browser settings.",
-        variant: "destructive"
-      });
-    }
-  };
+    };
 
-  const stopCamera = () => {
-    if (videoRef.current && videoRef.current.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      stream.getTracks().forEach(track => track.stop());
-      videoRef.current.srcObject = null;
+    getCameraPermission();
+    
+    // Cleanup camera stream on unmount
+    return () => {
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+      }
     }
-    setCameraActive(false);
-    setDetectedEmotion(null);
-  }
+  }, []);
 
   const handleAnalyzeEmotion = async () => {
-    if (!videoRef.current || !modelsLoaded) return;
+    if (!videoRef.current || !modelsLoaded || !hasCameraPermission) return;
     
-    setIsLoading(true);
+    setIsAnalyzing(true);
     setDetectedEmotion(null);
 
-    const detections = await faceapi.detectSingleFace(videoRef.current, new faceapi.TinyFaceDetectorOptions()).withFaceExpressions();
-    
-    if (detections) {
-      const expressions = detections.expressions;
-      const primaryEmotion = Object.keys(expressions).reduce((a, b) => expressions[a as keyof typeof expressions] > expressions[b as keyof typeof expressions] ? a : b);
-      setDetectedEmotion(primaryEmotion);
-    } else {
-      setDetectedEmotion("No face detected");
+    try {
+        const detections = await faceapi.detectSingleFace(videoRef.current, new faceapi.TinyFaceDetectorOptions()).withFaceExpressions();
+        
+        if (detections) {
+          const expressions = detections.expressions;
+          const primaryEmotion = Object.keys(expressions).reduce((a, b) => expressions[a as keyof typeof expressions] > expressions[b as keyof typeof expressions] ? a : b);
+          setDetectedEmotion(primaryEmotion);
+          toast({
+            title: "Analysis Complete",
+            description: `Detected emotion: ${primaryEmotion}`
+          });
+        } else {
+          setDetectedEmotion("No face detected");
+        }
+    } catch (error) {
+        console.error("Emotion analysis failed:", error);
+        toast({
+            title: "Analysis Failed",
+            description: "Could not analyze the emotion from the camera feed.",
+            variant: "destructive"
+        });
+    } finally {
+        setIsAnalyzing(false);
     }
-    
-    setIsLoading(false);
   };
 
   const EmotionIcon = () => {
@@ -109,7 +123,14 @@ export default function ImageCheckInCard() {
       </CardHeader>
 
       <CardContent className="flex flex-col items-center gap-4">
-        {!modelsLoaded && !toast && (
+        {isLoadingModels && (
+            <div className="flex items-center text-sm text-muted-foreground">
+                <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
+                Loading AI models...
+            </div>
+        )}
+
+        {!isLoadingModels && !modelsLoaded && (
             <Alert variant="destructive">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Model Loading Failed</AlertTitle>
@@ -123,19 +144,24 @@ export default function ImageCheckInCard() {
               autoPlay
               muted
               playsInline
-              className={`w-full h-full object-cover ${!cameraActive ? 'hidden' : ''}`}
+              className={`w-full h-full object-cover ${hasCameraPermission !== true ? 'hidden' : ''}`}
             />
-            {!cameraActive && <Camera className="w-12 h-12 text-muted-foreground/50"/>}
+            {hasCameraPermission !== true && (
+                <div className="text-center text-muted-foreground p-4">
+                    <Camera className="w-12 h-12 text-muted-foreground/50 mx-auto mb-2"/>
+                    <p>Please grant camera access to continue.</p>
+                </div>
+            )}
         </div>
         
-        <div className="w-full grid grid-cols-2 gap-4">
-             <Button onClick={cameraActive ? stopCamera : startCamera} variant="outline" disabled={!modelsLoaded}>
-                {cameraActive ? "Stop Camera" : "Start Camera"}
-             </Button>
-             <Button onClick={handleAnalyzeEmotion} disabled={!cameraActive || isLoading || !modelsLoaded}>
-                {isLoading ? <LoaderCircle className="animate-spin" /> : "Analyze Emotion"}
-            </Button>
-        </div>
+        <Button onClick={handleAnalyzeEmotion} disabled={isAnalyzing || !modelsLoaded || hasCameraPermission !== true} className="w-full">
+            {isAnalyzing ? (
+                <>
+                    <LoaderCircle className="animate-spin mr-2" />
+                    Analyzing...
+                </>
+            ) : "Analyze Emotion"}
+        </Button>
        
         {detectedEmotion && (
             <div className="w-full pt-4 border-t border-border/20 flex items-center justify-center gap-2">
