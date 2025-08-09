@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Button } from './ui/button';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
-import { Menu, BarChart, Users, MessageSquare, FileText, LogOut, HeartHandshake, AreaChart, Bell, Calendar, Award, AlertTriangle, Home, Smile, BookUser, SettingsIcon } from 'lucide-react';
+import { Menu, BarChart, Users, MessageSquare, FileText, LogOut, HeartHandshake, AreaChart, Bell, Calendar, Award, AlertTriangle, Home, BookUser, Smile, SettingsIcon } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { EduPulseLogo } from './edupulse-logo';
@@ -128,7 +128,7 @@ export default function Header() {
         </div>
 
         <div className="flex flex-1 items-center justify-end space-x-2">
-          { isLandingPage || isLoginPage ? (
+          { isLandingPage || isLoginPage || loading ? (
              <nav className="flex items-center gap-2">
                 <Button variant="ghost" asChild>
                   <Link href="/login">Login</Link>
@@ -164,7 +164,7 @@ export default function Header() {
                   </SheetContent>
               </Sheet>
             </div>
-            <nav className="hidden md:flex items-center gap-2">
+            <nav className="flex items-center gap-2">
               <NotificationBell />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
