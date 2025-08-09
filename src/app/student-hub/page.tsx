@@ -3,7 +3,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BookLock, MessageSquareHeart, Building2, MessageCircle, Gamepad2, Heart, Send } from "lucide-react";
+import { BookLock, MessageSquareHeart, Building2, MessageCircle, Heart, Send } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,6 +11,7 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import EmojiMoodCheckin from "@/components/dashboard/emoji-mood-checkin";
 
 const anonymousUsernames = ["Panda", "Fox", "Owl", "Bear", "Hedgehog", "Rabbit", "Deer", "Squirrel", "Badger", "Otter", "Wolf"];
 
@@ -53,15 +54,6 @@ const activityCards = [
         type: 'link'
     },
 ];
-
-const gamifiedMoodCheckin = {
-    title: "Mood Check-In (Gamified)",
-    description: "Track your mood in a fun way! Choose emojis, take a quick quiz, or build your mood profile.",
-    icon: Gamepad2,
-    heartIcon: Heart,
-    buttonText: "Check My Mood",
-    href: "#"
-};
 
 const cardVariants = {
     hidden: { opacity: 0, y: 20 },
@@ -169,10 +161,14 @@ export default function StudentHubPage() {
                 <h1 className="text-3xl md:text-4xl font-bold tracking-tight">A private and judgment-free zone.</h1>
                 <p className="text-muted-foreground mt-3 max-w-2xl mx-auto">Choose how you'd like to reflect or express today. Your mental space matters, and your identity is safe.</p>
             </div>
+            
+            <motion.div custom={0} variants={cardVariants} initial="hidden" animate="visible" className="mb-8">
+                <EmojiMoodCheckin />
+            </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {activityCards.map((card, index) => (
-                    <motion.div key={card.id} custom={index} variants={cardVariants} initial="hidden" animate="visible">
+                    <motion.div key={card.id} custom={index + 1} variants={cardVariants} initial="hidden" animate="visible">
                        {card.type === 'input' ? (
                             <InputCard card={card} />
                         ) : (
@@ -201,27 +197,6 @@ export default function StudentHubPage() {
                 ))}
             </div>
 
-            <motion.div custom={4} variants={cardVariants} initial="hidden" animate="visible" className="mt-8">
-                <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
-                    <CardContent className="p-8 flex flex-col md:flex-row items-center gap-6">
-                        <div className="flex items-center gap-4">
-                            <div className="p-3 bg-muted rounded-full">
-                                <gamifiedMoodCheckin.heartIcon className="w-8 h-8 text-pink-500" />
-                            </div>
-                            <div className="p-3 bg-muted rounded-full">
-                                <gamifiedMoodCheckin.icon className="w-8 h-8 text-pink-500" />
-                            </div>
-                        </div>
-                        <div className="flex-grow text-center md:text-left">
-                            <h2 className="text-xl font-semibold">{gamifiedMoodCheckin.title}</h2>
-                            <p className="text-muted-foreground">{gamifiedMoodCheckin.description}</p>
-                        </div>
-                        <Button size="lg" asChild>
-                            <Link href={gamifiedMoodCheckin.href}>{gamifiedMoodCheckin.buttonText}</Link>
-                        </Button>
-                    </CardContent>
-                </Card>
-            </motion.div>
         </div>
     );
 }
