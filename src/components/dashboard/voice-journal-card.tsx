@@ -4,13 +4,15 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Mic, Square, LoaderCircle, Send, AlertTriangle, Smile, Meh, Frown } from 'lucide-react';
+import { Mic, Square, LoaderCircle, Send, AlertTriangle, Smile, Meh, Frown, Timer } from 'lucide-react';
 import { analyzeVoiceNote } from '@/ai/flows/analyze-voice-note-flow';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Progress } from '../ui/progress';
 
 type RecordingStatus = "inactive" | "recording" | "stopped";
 type Sentiment = "Positive" | "Negative" | "Neutral" | null;
+const RECORDING_DURATION = 60000; // 60 seconds
 
 export default function VoiceJournalCard() {
     const [recordingStatus, setRecordingStatus] = useState<RecordingStatus>("inactive");
@@ -18,9 +20,20 @@ export default function VoiceJournalCard() {
     const [isLoading, setIsLoading] = useState(false);
     const [analysisResult, setAnalysisResult] = useState<{ transcript: string; sentiment: Sentiment } | null>(null);
     const [hasPermission, setHasPermission] = useState<boolean | null>(null);
+    const [timeLeft, setTimeLeft] = useState(RECORDING_DURATION / 1000);
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const audioChunksRef = useRef<Blob[]>([]);
+    const timerRef = useRef<NodeJS.Timeout | null>(null);
     const { toast } = useToast();
+
+    useEffect(() => {
+        // Cleanup timer on unmount
+        return () => {
+            if (timerRef.current) {
+                clearInterval(timerRef.current);
+            }
+        };
+    }, []);
 
     const getMicrophonePermission = async () => {
         if ("MediaRecorder" in window) {
@@ -44,6 +57,15 @@ export default function VoiceJournalCard() {
         }
     };
 
+    const stopRecording = () => {
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording") {
+            mediaRecorderRef.current.stop();
+            if (timerRef.current) clearInterval(timerRef.current);
+            setRecordingStatus("stopped");
+            setTimeLeft(RECORDING_DURATION / 1000);
+        }
+    };
+    
     const startRecording = async () => {
         setAnalysisResult(null);
         setAudioBlob(null);
@@ -53,26 +75,34 @@ export default function VoiceJournalCard() {
             const mediaRecorder = new MediaRecorder(stream);
             mediaRecorderRef.current = mediaRecorder;
             audioChunksRef.current = [];
+            
             mediaRecorder.ondataavailable = (event) => {
                 if (event.data.size > 0) {
                     audioChunksRef.current.push(event.data);
                 }
             };
+            
             mediaRecorder.onstop = () => {
                 const blob = new Blob(audioChunksRef.current, { type: "audio/webm" });
                 setAudioBlob(blob);
+                stream.getTracks().forEach(track => track.stop()); // Stop mic access after recording
             };
+
             mediaRecorder.start();
+
+            // Start countdown timer
+            setTimeLeft(RECORDING_DURATION / 1000);
+            timerRef.current = setInterval(() => {
+                setTimeLeft(prev => prev - 1);
+            }, 1000);
+
+            // Stop recording after 1 minute
+            setTimeout(() => {
+                stopRecording();
+            }, RECORDING_DURATION);
         }
     };
 
-    const stopRecording = () => {
-        if (mediaRecorderRef.current) {
-            mediaRecorderRef.current.stop();
-            setRecordingStatus("stopped");
-        }
-    };
-    
     const blobToDataURL = (blob: Blob): Promise<string> => {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -111,6 +141,8 @@ export default function VoiceJournalCard() {
         Negative: <Frown className="w-5 h-5 text-red-500" />,
     };
 
+    const progressValue = ((RECORDING_DURATION / 1000 - timeLeft) / (RECORDING_DURATION / 1000)) * 100;
+
     return (
         <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
             <CardHeader>
@@ -118,7 +150,7 @@ export default function VoiceJournalCard() {
                     <Mic className="w-5 h-5 text-primary" />
                     Voice Journal
                 </CardTitle>
-                <CardDescription>Record your thoughts and get instant feedback on your sentiment.</CardDescription>
+                <CardDescription>Record a 1-minute audio log and get instant feedback on your sentiment.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 {hasPermission === false && (
@@ -140,6 +172,16 @@ export default function VoiceJournalCard() {
                         </Button>
                     )}
                 </div>
+
+                {recordingStatus === "recording" && (
+                    <div className="space-y-2">
+                        <div className="flex justify-between items-center text-sm text-muted-foreground">
+                            <span className="flex items-center gap-1.5"><Timer className="w-4 h-4" /> Recording...</span>
+                            <span>{timeLeft > 0 ? `${timeLeft}s left` : "Stopping..."}</span>
+                        </div>
+                        <Progress value={progressValue} className="h-2" />
+                    </div>
+                )}
 
                 {audioBlob && recordingStatus === 'stopped' && (
                     <div className='space-y-4'>
