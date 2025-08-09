@@ -1,16 +1,42 @@
+
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import * as faceapi from "face-api.js";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Video, AlertTriangle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Video, Smile, LoaderCircle, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function ImageCheckInCard() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isModelLoaded, setIsModelLoaded] = useState(false);
+  const [detectedEmotion, setDetectedEmotion] = useState<string | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const { toast } = useToast();
 
+  useEffect(() => {
+    const loadModels = async () => {
+      try {
+        await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri("/models"),
+            faceapi.nets.faceExpressionNet.loadFromUri("/models"),
+        ]);
+        setIsModelLoaded(true);
+      } catch (err) {
+        console.error("Error loading models", err);
+        toast({
+            title: "Model Loading Failed",
+            description: "Could not load the AI models for face analysis. Please refresh the page.",
+            variant: "destructive"
+        })
+      }
+    };
+    loadModels();
+  }, [toast]);
+  
   useEffect(() => {
     const enableCamera = async () => {
       try {
@@ -22,24 +48,44 @@ export default function ImageCheckInCard() {
       } catch (err) {
         console.error("Camera access denied", err);
         setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Camera Access Denied',
-          description: 'Please enable camera permissions in your browser settings to use this feature.',
-        });
       }
     };
 
     enableCamera();
     
-    // Cleanup function to stop camera stream when component unmounts
     return () => {
       if (videoRef.current && videoRef.current.srcObject) {
         const stream = videoRef.current.srcObject as MediaStream;
         stream.getTracks().forEach(track => track.stop());
       }
     }
-  }, [toast]);
+  }, []);
+
+  const analyzeEmotion = async () => {
+    if (!videoRef.current || !isModelLoaded) return;
+    setIsAnalyzing(true);
+    setDetectedEmotion(null);
+    try {
+        const detection = await faceapi
+          .detectSingleFace(videoRef.current, new faceapi.TinyFaceDetectorOptions())
+          .withFaceExpressions();
+
+        if (detection && detection.expressions) {
+          const sorted = Object.entries(detection.expressions).sort((a, b) => b[1] - a[1]);
+          setDetectedEmotion(sorted[0][0]);
+        } else {
+          setDetectedEmotion("No face detected");
+        }
+    } catch(err) {
+        console.error("Error during analysis", err);
+        toast({
+            title: "Analysis Failed",
+            description: "An error occurred during facial analysis.",
+            variant: "destructive"
+        });
+    }
+    setIsAnalyzing(false);
+  };
 
   return (
     <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
@@ -48,7 +94,7 @@ export default function ImageCheckInCard() {
           <Video className="w-5 h-5 text-primary" />
           Camera Check-In
         </CardTitle>
-        <CardDescription>Your camera is active for visual check-ins.</CardDescription>
+        <CardDescription>Use your camera to get an instant emotion analysis.</CardDescription>
       </CardHeader>
 
       <CardContent className="flex flex-col items-center gap-4">
@@ -58,16 +104,30 @@ export default function ImageCheckInCard() {
               autoPlay
               muted
               playsInline
-              className={`w-full h-full object-cover`}
+              className={`w-full h-full object-cover ${hasCameraPermission === null ? 'hidden' : ''}`}
             />
+            {hasCameraPermission === null && <LoaderCircle className="w-8 h-8 animate-spin" />}
         </div>
         
-        { hasCameraPermission === false && (
+        { hasCameraPermission === false ? (
             <Alert variant="destructive">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Camera Access Denied</AlertTitle>
                 <AlertDescription>Please enable camera permissions to continue.</AlertDescription>
             </Alert>
+        ) : (
+            <Button onClick={analyzeEmotion} disabled={!isModelLoaded || isAnalyzing} className="w-full">
+                {isAnalyzing && <LoaderCircle className="animate-spin mr-2" />}
+                {!isModelLoaded && !isAnalyzing && <LoaderCircle className="animate-spin mr-2" />}
+                {isAnalyzing ? "Analyzing..." : (isModelLoaded ? "Analyze Emotion" : "Loading Models...")}
+            </Button>
+        )}
+
+        {detectedEmotion && (
+          <div className="flex items-center gap-2 mt-2 text-lg font-semibold capitalize">
+            <Smile className="w-6 h-6 text-yellow-400" />
+            {detectedEmotion}
+          </div>
         )}
       </CardContent>
     </Card>
