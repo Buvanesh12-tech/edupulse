@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertTriangle, Camera, LoaderCircle, Sparkles } from "lucide-react";
 
-const MODEL_URL = '/models';
+const MODEL_URL = 'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights';
 
 export function ImageCheckInCard() {
   const [modelsLoaded, setModelsLoaded] = useState(false);
@@ -67,6 +67,10 @@ export function ImageCheckInCard() {
     
     setIsAnalyzing(true);
     setDetectedEmotion(null);
+
+    // It can take a moment for the analysis to complete.
+    await new Promise(resolve => setTimeout(resolve, 500));
+
 
     const detections = await faceapi.detectSingleFace(videoRef.current, new faceapi.TinyFaceDetectorOptions()).withFaceExpressions();
     
