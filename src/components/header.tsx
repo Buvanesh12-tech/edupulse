@@ -29,8 +29,8 @@ const studentNavItems = [
     { name: 'Home', href: '/dashboard/student', icon: Home },
     { name: 'Well-being Hub', href: '/student-hub', icon: Smile },
     { name: 'The Wall', href: '/the-wall', icon: Columns2 },
-    { name: 'Messages', href: '#', icon: MessageSquare },
-    { name: 'My Reports', href: '#', icon: FileText },
+    { name: 'Messages', href: '/messages', icon: MessageSquare },
+    { name: 'My Reports', href: '/my-reports', icon: FileText },
 ]
 
 const notifications = [
