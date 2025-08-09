@@ -9,7 +9,6 @@ import Link from 'next/link';
 import { motion } from "framer-motion";
 import { WellbeingScore } from "@/components/dashboard/wellbeing-score";
 import { EmotionStatusCard } from "@/components/dashboard/emotion-status-card";
-import ImageCheckInCard from "@/components/dashboard/image-check-in-card";
 import { MentorChat } from "@/components/dashboard/mentor-chat";
 import { WeeklyTrendsChart } from "@/components/dashboard/weekly-trends-chart";
 
@@ -106,9 +105,6 @@ export default function StudentDashboardPage() {
                 <div className="lg:col-span-1 space-y-8">
                      <motion.div custom={3} variants={cardVariants} initial="hidden" animate="visible">
                         <EmotionStatusCard />
-                    </motion.div>
-                    <motion.div custom={4} variants={cardVariants} initial="hidden" animate="visible">
-                        <ImageCheckInCard />
                     </motion.div>
                     <motion.div custom={5} variants={cardVariants} initial="hidden" animate="visible">
                         <WellbeingScore />
