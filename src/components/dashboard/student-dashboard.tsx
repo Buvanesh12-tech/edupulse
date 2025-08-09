@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "../ui/skeleton";
 import React, { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { BookOpen, UserCheck, BarChart3, CalendarClock, Wind, Calendar } from "lucide-react";
+import { BookOpen, UserCheck, BarChart3, CalendarClock, Wind, Calendar, Mic } from "lucide-react";
 import { QuickStatCard } from "./quick-stat-card";
 import { EmotionStatusCard } from "./emotion-status-card";
 import { AcademicPerformanceChart } from "./academic-performance-chart";
@@ -98,7 +98,6 @@ export function StudentDashboard() {
         {/* Left Column */}
         <div className="lg:col-span-1 space-y-8">
             <ImageCheckInCard />
-            <VoiceJournalCard />
             <EmotionStatusCard />
             <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
                 <CardHeader>
@@ -136,6 +135,7 @@ export function StudentDashboard() {
 
         {/* Middle Column */}
         <div className="lg:col-span-2 space-y-8">
+            <VoiceJournalCard />
             <MentorChat studentData={userData} />
             <AcademicPerformanceChart />
             <WeeklyTrendsChart />

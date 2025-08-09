@@ -1,13 +1,13 @@
 
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import * as faceapi from 'face-api.js';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertTriangle, Camera, LoaderCircle, Sparkles } from "lucide-react";
+import { AlertTriangle, Camera, LoaderCircle, Sparkles, Video } from "lucide-react";
 
 const MODEL_URL = 'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights';
 
@@ -18,34 +18,30 @@ export function ImageCheckInCard() {
   const [detectedEmotion, setDetectedEmotion] = useState<string | null>(null);
 
   const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    const loadModels = async () => {
-      try {
-        await Promise.all([
-          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
-          faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL),
-        ]);
-        setModelsLoaded(true);
-      } catch (error) {
-        console.error("Failed to load models", error);
-        toast({
-            title: "Model Loading Failed",
-            description: "Could not load the face recognition models. Please refresh the page.",
-            variant: "destructive"
-        })
-      }
-    };
-    loadModels();
+  const loadModels = useCallback(async () => {
+    try {
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
+        faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL),
+      ]);
+      setModelsLoaded(true);
+    } catch (error) {
+      console.error("Failed to load models", error);
+      toast({
+          title: "Model Loading Failed",
+          description: "Could not load the face recognition models. Please refresh the page.",
+          variant: "destructive"
+      })
+    }
   }, [toast]);
 
-  useEffect(() => {
-    const getCameraPermission = async () => {
-      try {
+
+  const getCameraPermission = useCallback(async () => {
+    try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -55,9 +51,13 @@ export function ImageCheckInCard() {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
       }
-    };
-    getCameraPermission();
   }, []);
+
+  useEffect(() => {
+    loadModels();
+    getCameraPermission();
+  }, [loadModels, getCameraPermission]);
+
 
   const handleAnalyze = async () => {
     if (!videoRef.current || !modelsLoaded) {
@@ -68,9 +68,8 @@ export function ImageCheckInCard() {
     setIsAnalyzing(true);
     setDetectedEmotion(null);
 
-    // It can take a moment for the analysis to complete.
+    // A short delay to give the camera time to adjust exposure, etc.
     await new Promise(resolve => setTimeout(resolve, 500));
-
 
     const detections = await faceapi.detectSingleFace(videoRef.current, new faceapi.TinyFaceDetectorOptions()).withFaceExpressions();
     
@@ -80,7 +79,7 @@ export function ImageCheckInCard() {
       setDetectedEmotion(dominantEmotion);
        toast({
           title: "Analysis Complete!",
-          description: `We've detected you're feeling: ${dominantEmotion}`,
+          description: `Based on your facial expression, you seem to be feeling ${dominantEmotion}.`,
       });
     } else {
       toast({
@@ -89,7 +88,6 @@ export function ImageCheckInCard() {
           variant: "destructive"
       });
     }
-
     setIsAnalyzing(false);
   };
   
@@ -105,21 +103,20 @@ export function ImageCheckInCard() {
   return (
     <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
       <CardHeader>
-        <CardTitle>Camera Mood Check-in</CardTitle>
+        <CardTitle className="flex items-center gap-2"><Video /> Mood Check-in</CardTitle>
         <CardDescription>Analyze your facial expression to log your mood.</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="relative aspect-video w-full bg-muted rounded-lg overflow-hidden border">
            <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
             {displayState && (
-                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white p-4">
+                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white p-4 text-center">
                      {displayState.icon}
                     <p className="font-semibold mt-2">{displayState.title}</p>
-                    <p className="text-sm text-center">{displayState.description}</p>
+                    <p className="text-sm">{displayState.description}</p>
                 </div>
             )}
         </div>
-        <canvas ref={canvasRef} className="hidden" />
 
         <div className="mt-4">
           <Button onClick={handleAnalyze} className="w-full" disabled={isAnalyzing || !!displayState}>
@@ -132,9 +129,9 @@ export function ImageCheckInCard() {
          {detectedEmotion && (
             <Alert className="mt-4 bg-primary/10 border-primary/20">
                 <Sparkles className="h-4 w-4 text-primary" />
-                <AlertTitle>Emotion Detected!</AlertTitle>
-                <AlertDescription className="capitalize">
-                    You seem to be feeling: <strong>{detectedEmotion}</strong>
+                <AlertTitle>Analysis Result</AlertTitle>
+                <AlertDescription>
+                    <p className="capitalize">Facial analysis suggests you're feeling: <strong>{detectedEmotion}</strong>.</p>
                 </AlertDescription>
             </Alert>
         )}
