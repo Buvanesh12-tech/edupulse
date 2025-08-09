@@ -2,25 +2,14 @@
 "use client";
 
 import React, { useRef, useState, useEffect, useCallback } from "react";
-import *veo from 'face-api.js';
+import * as veo from 'face-api.js';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Video, LoaderCircle, Camera, Smile, Meh, Frown, Angry } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertTitle, AlertDescription } from "../ui/alert";
 
-const MODEL_URL = 'https://firebasestorage.googleapis.com/v0/b/genkit-1f63d.appspot.com/o/models%2F';
-
-// A simplified client-side sentiment analysis
-const getSentiment = (text: string): string => {
-    const positiveWords = ['happy', 'good', 'great', 'awesome', 'wonderful', 'pleased'];
-    const negativeWords = ['sad', 'bad', 'terrible', 'awful', 'angry'];
-    const lowerText = text.toLowerCase();
-
-    if (positiveWords.some(word => lowerText.includes(word))) return 'Happy';
-    if (negativeWords.some(word => lowerText.includes(word))) return 'Sad';
-    return 'Neutral';
-};
+const MODEL_URL = '/models/';
 
 export default function ImageCheckInCard() {
     const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -29,9 +18,6 @@ export default function ImageCheckInCard() {
     const [detectedEmotion, setDetectedEmotion] = useState<string | null>(null);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
     const [isLoadingModels, setIsLoadingModels] = useState(true);
-    const [transcript, setTranscript] = useState("");
-    const [isListening, setIsListening] = useState(false);
-    const recognitionRef = useRef<any>(null);
 
     const { toast } = useToast();
 
