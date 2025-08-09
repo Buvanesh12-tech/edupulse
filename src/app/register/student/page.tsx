@@ -5,13 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Eye, EyeOff, Heart, AlertCircle } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Heart, AlertCircle, UserPlus } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { db, auth } from "@/lib/firebase";
-import { collection, doc, setDoc } from "firebase/firestore";
+import { collection, doc, setDoc, getDocs, query, where, limit } from "firebase/firestore";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 
 
@@ -27,6 +27,7 @@ export default function StudentRegistrationPage() {
         const data = Object.fromEntries(formData.entries());
         const email = data.email as string;
         const password = data.password as string;
+        const mentorEmail = data.mentorEmail as string;
 
         if (!email.endsWith('@gmail.com')) {
             toast({
@@ -47,6 +48,24 @@ export default function StudentRegistrationPage() {
         }
 
         try {
+            // Find Mentor UID by email
+            const mentorsRef = collection(db, "mentors");
+            const q = query(mentorsRef, where("email", "==", mentorEmail), limit(1));
+            const querySnapshot = await getDocs(q);
+
+            let mentorId: string | null = null;
+            if (!querySnapshot.empty) {
+                mentorId = querySnapshot.docs[0].id;
+            } else {
+                toast({
+                    title: "Mentor Not Found",
+                    description: "Could not find a mentor with that email. Please check and try again.",
+                    variant: "destructive",
+                });
+                return;
+            }
+
+
             // Step 1: Create user with Firebase Auth
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             const user = userCredential.user;
@@ -60,20 +79,8 @@ export default function StudentRegistrationPage() {
                 email: email,
                 institutionId: data.institutionId,
                 createdAt: new Date(),
-                // Assign a demo mentor ID for demonstration purposes
-                mentorId: "7XqVvH2xJ4Y5zLz3o8d1FwE9k2n1"
+                mentorId: mentorId
             });
-
-            // As a one-time setup for the demo, create the demo mentor if they don't exist.
-            // In a real app, this would be handled by the mentor registration flow.
-            const mentorRef = doc(db, "mentors", "7XqVvH2xJ4Y5zLz3o8d1FwE9k2n1");
-            await setDoc(mentorRef, {
-                uid: "7XqVvH2xJ4Y5zLz3o8d1FwE9k2n1",
-                fullName: "Dr. Emily Carter",
-                email: "emily.carter@example.com",
-                expertise: "Cognitive Psychology",
-            }, { merge: true });
-
 
             toast({
                 title: "Account Created!",
@@ -150,6 +157,11 @@ export default function StudentRegistrationPage() {
                         <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute bottom-2.5 right-3 text-muted-foreground">
                             {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                         </button>
+                    </div>
+                    
+                    <div className="space-y-2">
+                        <Label htmlFor="mentorEmail">Mentor's Email Address</Label>
+                        <Input id="mentorEmail" name="mentorEmail" type="email" placeholder="mentor.name@example.com" required />
                     </div>
 
                     <div className="space-y-2">

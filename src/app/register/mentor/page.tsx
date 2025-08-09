@@ -28,10 +28,10 @@ export default function MentorRegistrationPage() {
         const email = data.email as string;
         const password = data.password as string;
 
-        if (!email.endsWith('@gmail.com')) {
+        if (!email.endsWith('@gmail.com') && !email.endsWith('@example.com')) {
             toast({
                 title: "Invalid Email",
-                description: "Please use a @gmail.com address to register.",
+                description: "Please use a valid email address to register.",
                 variant: "destructive",
             });
             return;
@@ -106,11 +106,11 @@ export default function MentorRegistrationPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
                             <Label htmlFor="fullName">Full Name *</Label>
-                            <Input id="fullName" name="fullName" placeholder="John Doe" required />
+                            <Input id="fullName" name="fullName" placeholder="Dr. Emily Carter" required />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="email">Email Address *</Label>
-                            <Input id="email" name="email" type="email" placeholder="mentor@gmail.com" required />
+                            <Input id="email" name="email" type="email" placeholder="mentor@example.com" required />
                         </div>
                         <div className="space-y-2 relative">
                             <Label htmlFor="password">Password *</Label>
