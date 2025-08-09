@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users, Briefcase, Building, ArrowRight } from 'lucide-react';
+import { Users, Briefcase, Building, ArrowRight, TrendingUp, ShieldCheck, BarChart } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { EduPulseLogo } from './edupulse-logo';
 
@@ -65,7 +65,7 @@ export default function LandingPage() {
                     <Link href="/login">Get Started</Link>
                   </Button>
                   <Button size="lg" variant="outline" asChild>
-                    <Link href="#features">Learn More</Link>
+                    <Link href="#about">Learn More</Link>
                   </Button>
                 </motion.div>
               </div>
@@ -89,7 +89,68 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-background/50">
+        <section id="about" className="w-full py-12 md:py-24 lg:py-32 bg-background/50">
+          <div className="container px-4 md:px-6">
+            <div className="grid gap-10 lg:grid-cols-2 lg:gap-x-16">
+              <motion.div 
+                variants={fadeIn}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.5 }}
+                className="space-y-4"
+              >
+                <div className="inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm text-primary">About EduPulse</div>
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">A Holistic Approach to Student Success</h2>
+                <p className="text-muted-foreground md:text-xl/relaxed">
+                  EduPulse is a proactive mental health and wellbeing platform designed for the modern educational landscape. We bridge the gap between academic performance and emotional health, providing a confidential space for students to reflect and powerful tools for mentors to offer timely, effective support.
+                </p>
+                <ul className="grid gap-4 py-4">
+                    <li className="flex items-start gap-4">
+                        <ShieldCheck className="mt-1 h-5 w-5 flex-shrink-0 text-primary" />
+                        <div>
+                            <h3 className="font-semibold">Confidential & Secure</h3>
+                            <p className="text-muted-foreground text-sm">A safe space for students to express themselves with privacy controls at their fingertips.</p>
+                        </div>
+                    </li>
+                    <li className="flex items-start gap-4">
+                        <TrendingUp className="mt-1 h-5 w-5 flex-shrink-0 text-primary" />
+                        <div>
+                            <h3 className="font-semibold">Data-Driven Insights</h3>
+                            <p className="text-muted-foreground text-sm">AI-powered analytics help identify trends and potential challenges before they become critical.</p>
+                        </div>
+                    </li>
+                     <li className="flex items-start gap-4">
+                        <BarChart className="mt-1 h-5 w-5 flex-shrink-0 text-primary" />
+                        <div>
+                            <h3 className="font-semibold">Actionable Support</h3>
+                            <p className="text-muted-foreground text-sm">Mentors receive clear, actionable recommendations to guide their support strategies.</p>
+                        </div>
+                    </li>
+                </ul>
+              </motion.div>
+               <motion.div 
+                className="flex items-center justify-center"
+                variants={fadeIn}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{ delay: 0.2 }}
+               >
+                  <Image
+                    src="https://placehold.co/600x400.png"
+                    width="600"
+                    height="400"
+                    alt="An illustration showing data charts and a smiling student face, representing positive outcomes."
+                    data-ai-hint="data charts"
+                    className="mx-auto aspect-video overflow-hidden rounded-2xl object-cover object-center"
+                  />
+               </motion.div>
+            </div>
+          </div>
+        </section>
+
+
+        <section id="features" className="w-full py-12 md:py-24 lg:py-32">
           <div className="container px-4 md:px-6">
             <motion.div
               variants={fadeIn}
@@ -136,7 +197,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="w-full py-12 md:py-24 lg:py-32">
+        <section className="w-full py-12 md:py-24 lg:py-32 bg-background/50">
             <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
                 <motion.div
                     variants={fadeIn}
