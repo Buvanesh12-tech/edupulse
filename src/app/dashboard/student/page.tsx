@@ -4,13 +4,14 @@ import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BookOpen, MessageSquare, Briefcase, PlusCircle, Settings, LogOut, ArrowRight, Video } from "lucide-react";
+import { BookOpen, MessageSquare, Briefcase, ArrowRight } from "lucide-react";
 import Link from 'next/link';
 import { motion } from "framer-motion";
 import { WellbeingScore } from "@/components/dashboard/wellbeing-score";
 import { EmotionStatusCard } from "@/components/dashboard/emotion-status-card";
 import { MentorChat } from "@/components/dashboard/mentor-chat";
 import { WeeklyTrendsChart } from "@/components/dashboard/weekly-trends-chart";
+import ImageCheckInCard from "@/components/dashboard/image-check-in-card";
 
 const actionCards = [
     {
@@ -105,6 +106,9 @@ export default function StudentDashboardPage() {
                 <div className="lg:col-span-1 space-y-8">
                      <motion.div custom={3} variants={cardVariants} initial="hidden" animate="visible">
                         <EmotionStatusCard />
+                    </motion.div>
+                     <motion.div custom={4} variants={cardVariants} initial="hidden" animate="visible">
+                        <ImageCheckInCard />
                     </motion.div>
                     <motion.div custom={5} variants={cardVariants} initial="hidden" animate="visible">
                         <WellbeingScore />
