@@ -4,28 +4,12 @@
  * @fileOverview A flow for transcribing audio and analyzing sentiment.
  *
  * - analyzeVoiceNote: Transcribes an audio file and determines the sentiment of the text.
- * - AnalyzeVoiceNoteInput: The input type for the flow.
- * - AnalyzeVoiceNoteOutput: The return type for the flow.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { googleAI } from '@genkit-ai/googleai';
-
-export const AnalyzeVoiceNoteInputSchema = z.object({
-  audioDataUri: z
-    .string()
-    .describe(
-      "An audio recording, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
-    ),
-});
-export type AnalyzeVoiceNoteInput = z.infer<typeof AnalyzeVoiceNoteInputSchema>;
-
-export const AnalyzeVoiceNoteOutputSchema = z.object({
-  transcript: z.string().describe('The transcribed text from the audio.'),
-  sentiment: z.enum(['Positive', 'Negative', 'Neutral']).describe('The overall sentiment of the transcribed text.'),
-});
-export type AnalyzeVoiceNoteOutput = z.infer<typeof AnalyzeVoiceNoteOutputSchema>;
+import { AnalyzeVoiceNoteInputSchema, AnalyzeVoiceNoteOutputSchema, AnalyzeVoiceNoteInput, AnalyzeVoiceNoteOutput } from './types';
 
 const analyzeVoiceNotePrompt = ai.definePrompt({
     name: 'analyzeVoiceNotePrompt',

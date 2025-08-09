@@ -35,3 +35,22 @@ export const AnalyzeStudentProgressOutputSchema = z.object({
   recommendedActions: z.array(z.string()).describe("A concrete, actionable step the mentor can take to support the student."),
 });
 export type AnalyzeStudentProgressOutput = z.infer<typeof AnalyzeStudentProgressOutputSchema>;
+
+
+// Define the input schema for the voice note analysis flow
+export const AnalyzeVoiceNoteInputSchema = z.object({
+  audioDataUri: z
+    .string()
+    .describe(
+      "An audio recording, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
+});
+export type AnalyzeVoiceNoteInput = z.infer<typeof AnalyzeVoiceNoteInputSchema>;
+
+
+// Define the output schema for the voice note analysis flow
+export const AnalyzeVoiceNoteOutputSchema = z.object({
+  transcript: z.string().describe('The transcribed text from the audio.'),
+  sentiment: z.enum(['Positive', 'Negative', 'Neutral']).describe('The overall sentiment of the transcribed text.'),
+});
+export type AnalyzeVoiceNoteOutput = z.infer<typeof AnalyzeVoiceNoteOutputSchema>;
