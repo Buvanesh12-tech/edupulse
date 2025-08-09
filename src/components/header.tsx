@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Button } from './ui/button';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
-import { Menu, BarChart, Users, MessageSquare, FileText, LogOut, HeartHandshake, AreaChart, Bell, Calendar, Award, AlertTriangle, Home, BookUser, Smile, SettingsIcon } from 'lucide-react';
+import { Menu, BarChart, Users, MessageSquare, FileText, LogOut, HeartHandshake, AreaChart, Bell, Calendar, Award, AlertTriangle, Home, BookUser, Smile, SettingsIcon, Columns2 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { EduPulseLogo } from './edupulse-logo';
@@ -24,8 +24,8 @@ const mentorNavItems = [
 
 const studentNavItems = [
     { name: 'Home', href: '/dashboard/student', icon: Home },
-    { name: 'My Connections', href: '#', icon: BookUser },
-    { name: 'Well-being Check', href: '#', icon: Smile },
+    { name: 'Well-being Hub', href: '/student-hub', icon: Smile },
+    { name: 'The Wall', href: '/the-wall', icon: Columns2 },
     { name: 'Messages', href: '#', icon: MessageSquare },
     { name: 'My Reports', href: '#', icon: FileText },
 ]
