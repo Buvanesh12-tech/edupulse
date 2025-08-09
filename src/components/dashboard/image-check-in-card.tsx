@@ -4,13 +4,13 @@
 import React, { useRef, useState, useEffect } from "react";
 import * as faceapi from "face-api.js";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Video, Smile, LoaderCircle, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function ImageCheckInCard() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const [isModelLoaded, setIsModelLoaded] = useState(false);
   const [detectedEmotion, setDetectedEmotion] = useState<string | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -62,9 +62,9 @@ export default function ImageCheckInCard() {
   }, []);
 
   const analyzeEmotion = async () => {
-    if (!videoRef.current || !isModelLoaded) return;
+    if (!videoRef.current || !isModelLoaded || !videoRef.current.srcObject) return;
     setIsAnalyzing(true);
-    setDetectedEmotion(null);
+    
     try {
         const detection = await faceapi
           .detectSingleFace(videoRef.current, new faceapi.TinyFaceDetectorOptions())
@@ -86,15 +86,28 @@ export default function ImageCheckInCard() {
     }
     setIsAnalyzing(false);
   };
+  
+  useEffect(() => {
+    if (isModelLoaded && hasCameraPermission) {
+        intervalRef.current = setInterval(analyzeEmotion, 3000); // Analyze every 3 seconds
+    }
+    
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isModelLoaded, hasCameraPermission]);
 
   return (
     <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Video className="w-5 h-5 text-primary" />
-          Camera Check-In
+          Live Check-In
         </CardTitle>
-        <CardDescription>Use your camera to get an instant emotion analysis.</CardDescription>
+        <CardDescription>The camera is analyzing your expression in real-time.</CardDescription>
       </CardHeader>
 
       <CardContent className="flex flex-col items-center gap-4">
@@ -109,26 +122,28 @@ export default function ImageCheckInCard() {
             {hasCameraPermission === null && <LoaderCircle className="w-8 h-8 animate-spin" />}
         </div>
         
-        { hasCameraPermission === false ? (
+        { hasCameraPermission === false && (
             <Alert variant="destructive">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Camera Access Denied</AlertTitle>
                 <AlertDescription>Please enable camera permissions to continue.</AlertDescription>
             </Alert>
-        ) : (
-            <Button onClick={analyzeEmotion} disabled={!isModelLoaded || isAnalyzing} className="w-full">
-                {isAnalyzing && <LoaderCircle className="animate-spin mr-2" />}
-                {!isModelLoaded && !isAnalyzing && <LoaderCircle className="animate-spin mr-2" />}
-                {isAnalyzing ? "Analyzing..." : (isModelLoaded ? "Analyze Emotion" : "Loading Models...")}
-            </Button>
         )}
 
-        {detectedEmotion && (
-          <div className="flex items-center gap-2 mt-2 text-lg font-semibold capitalize">
-            <Smile className="w-6 h-6 text-yellow-400" />
-            {detectedEmotion}
-          </div>
-        )}
+        <div className="flex items-center gap-2 mt-2 text-lg font-semibold capitalize h-8">
+            {isAnalyzing && !detectedEmotion ? (
+                <LoaderCircle className="w-6 h-6 animate-spin text-muted-foreground" />
+            ) : detectedEmotion ? (
+                <>
+                    <Smile className="w-6 h-6 text-yellow-400" />
+                    {detectedEmotion}
+                </>
+            ) : (
+                <span className="text-sm text-muted-foreground">
+                    {!isModelLoaded ? "Loading models..." : "Waiting for analysis..."}
+                </span>
+            )}
+        </div>
       </CardContent>
     </Card>
   );
