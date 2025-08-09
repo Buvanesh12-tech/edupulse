@@ -3,4 +3,5 @@
 import './flows/analyze-student-progress';
 import './flows/text-to-speech';
 import './flows/counselor-flow';
+import './flows/analyze-emotion-from-image';
 

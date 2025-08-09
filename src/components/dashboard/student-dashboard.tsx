@@ -2,7 +2,6 @@
 "use client"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { WeeklyTrendsChart } from "./weekly-trends-chart";
-import { CheckInCard } from "./check-in-card";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useAuth } from "@/hooks/use-auth";
@@ -16,6 +15,7 @@ import { AcademicPerformanceChart } from "./academic-performance-chart";
 import { Chatbot } from "../chatbot";
 import Link from "next/link";
 import { MentorChat } from "./mentor-chat";
+import { ImageCheckInCard } from "./image-check-in-card";
 
 export function StudentDashboard() {
   const { user, userData, loading } = useAuth();
@@ -79,7 +79,7 @@ export function StudentDashboard() {
         {/* Left Column */}
         <div className="lg:col-span-1 space-y-8">
             <EmotionStatusCard />
-            <CheckInCard />
+            <ImageCheckInCard />
             <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
                 <CardHeader>
                     <CardTitle>Wellness Activities</CardTitle>
