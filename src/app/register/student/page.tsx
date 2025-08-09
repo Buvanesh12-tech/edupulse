@@ -60,7 +60,20 @@ export default function StudentRegistrationPage() {
                 email: email,
                 institutionId: data.institutionId,
                 createdAt: new Date(),
+                // Assign a demo mentor ID for demonstration purposes
+                mentorId: "7XqVvH2xJ4Y5zLz3o8d1FwE9k2n1"
             });
+
+            // As a one-time setup for the demo, create the demo mentor if they don't exist.
+            // In a real app, this would be handled by the mentor registration flow.
+            const mentorRef = doc(db, "mentors", "7XqVvH2xJ4Y5zLz3o8d1FwE9k2n1");
+            await setDoc(mentorRef, {
+                uid: "7XqVvH2xJ4Y5zLz3o8d1FwE9k2n1",
+                fullName: "Dr. Emily Carter",
+                email: "emily.carter@example.com",
+                expertise: "Cognitive Psychology",
+            }, { merge: true });
+
 
             toast({
                 title: "Account Created!",

@@ -121,7 +121,7 @@ export function StudentDashboard() {
 
         {/* Middle Column */}
         <div className="lg:col-span-2 space-y-8">
-            <MentorChat />
+            <MentorChat studentData={userData} />
             <AcademicPerformanceChart />
             <WeeklyTrendsChart />
         </div>

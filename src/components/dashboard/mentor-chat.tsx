@@ -6,7 +6,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { MessageSquare, Send } from "lucide-react";
+import { MessageSquare, Send, LoaderCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { doc, getDoc, DocumentData } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 const placeholderMessages = [
     { role: 'mentor', content: "Hey! Just checking in. I saw your latest English score was fantastic. Great job!" },
@@ -14,22 +17,53 @@ const placeholderMessages = [
     { role: 'mentor', content: "It's definitely paying off. Remember to take breaks too. Let me know if you want to discuss any strategies for the upcoming history paper." },
 ];
 
-const mentor = {
-    name: "Dr. Emily Carter",
-    avatar: "https://placehold.co/100x100.png"
+interface MentorChatProps {
+    studentData: DocumentData | null;
 }
 
-export function MentorChat() {
+export function MentorChat({ studentData }: MentorChatProps) {
+    const [mentor, setMentor] = useState<DocumentData | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchMentor = async () => {
+            if (studentData?.mentorId) {
+                setLoading(true);
+                try {
+                    const mentorRef = doc(db, "mentors", studentData.mentorId);
+                    const mentorSnap = await getDoc(mentorRef);
+                    if (mentorSnap.exists()) {
+                        setMentor(mentorSnap.data());
+                    } else {
+                        console.log("No such mentor!");
+                    }
+                } catch (error) {
+                    console.error("Error fetching mentor:", error);
+                } finally {
+                    setLoading(false);
+                }
+            } else {
+                setLoading(false);
+            }
+        };
+
+        fetchMentor();
+    }, [studentData]);
+
+    const mentorName = mentor?.fullName || "Your Mentor";
+    const mentorInitials = mentor?.fullName ? mentor.fullName.split(' ').map((n: string) => n[0]).join('') : 'M';
+
+
     return (
         <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
             <CardHeader className="flex-row items-center gap-4">
                 <Avatar>
-                    <AvatarImage src={mentor.avatar} data-ai-hint="mentor portrait"/>
-                    <AvatarFallback>{mentor.name.charAt(0)}</AvatarFallback>
+                    <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="mentor portrait"/>
+                    <AvatarFallback>{loading ? <LoaderCircle className="animate-spin" /> : mentorInitials}</AvatarFallback>
                 </Avatar>
                 <div>
                     <CardTitle>Conversation with your Mentor</CardTitle>
-                    <CardDescription>{mentor.name}</CardDescription>
+                    <CardDescription>{loading ? "Loading..." : mentorName}</CardDescription>
                 </div>
             </CardHeader>
             <CardContent className="h-72 overflow-y-auto space-y-6 p-6">
@@ -43,8 +77,8 @@ export function MentorChat() {
                     >
                          {message.role === 'mentor' && (
                             <Avatar className="w-8 h-8">
-                                <AvatarImage src={mentor.avatar} />
-                                <AvatarFallback>{mentor.name.charAt(0)}</AvatarFallback>
+                                <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="mentor portrait" />
+                                <AvatarFallback>{loading ? 'M' : mentorInitials}</AvatarFallback>
                             </Avatar>
                          )}
                          <div className={`rounded-2xl p-3 max-w-md text-sm ${message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
@@ -69,4 +103,3 @@ export function MentorChat() {
         </Card>
     );
 }
-
