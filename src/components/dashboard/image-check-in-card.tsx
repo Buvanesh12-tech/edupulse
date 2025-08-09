@@ -31,11 +31,6 @@ export default function ImageCheckInCard() {
         setModelsLoaded(true);
       } catch (error) {
         console.error("Model loading failed:", error);
-        toast({
-            title: "Model Loading Failed",
-            description: "The AI models for facial analysis could not be loaded. Please refresh the page.",
-            variant: "destructive"
-        });
         setModelsLoaded(false);
       } finally {
         setIsLoadingModels(false);
@@ -129,14 +124,6 @@ export default function ImageCheckInCard() {
                 <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
                 Loading AI models...
             </div>
-        )}
-
-        {!isLoadingModels && !modelsLoaded && (
-            <Alert variant="destructive">
-                <AlertTriangle className="h-4 w-4" />
-                <AlertTitle>Model Loading Failed</AlertTitle>
-                <AlertDescription>The AI models for facial analysis could not be loaded. Please refresh the page.</AlertDescription>
-            </Alert>
         )}
 
         <div className="w-full aspect-video bg-muted rounded-lg overflow-hidden flex items-center justify-center relative">
