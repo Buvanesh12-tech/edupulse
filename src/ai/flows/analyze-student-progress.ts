@@ -7,6 +7,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import { AnalyzeStudentProgressInputSchema, AnalyzeStudentProgressOutputSchema, AnalyzeStudentProgressInput, AnalyzeStudentProgressOutput } from './types';
 
 
@@ -17,6 +18,7 @@ const analyzeStudentPrompt = ai.definePrompt({
   name: 'analyzeStudentPrompt',
   input: { schema: AnalyzeStudentProgressInputSchema },
   output: { schema: AnalyzeStudentProgressOutputSchema },
+  model: googleAI.model('gemini-1.5-flash-latest'),
   prompt: `You are an expert educational psychologist and student mentor analyzing a student's profile for a mentorship platform called EduPulse. Your task is to provide a clear, empathetic, and actionable progress report for the student's assigned mentor.
 
 Analyze the following data for the student, {{studentName}}:
