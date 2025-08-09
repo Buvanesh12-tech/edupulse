@@ -75,7 +75,7 @@ export function ImageCheckInCard() {
     
     if (detections) {
       const expressions = detections.expressions;
-      const dominantEmotion = Object.keys(expressions).reduce((a, b) => expressions[a] > expressions[b] ? a : b);
+      const dominantEmotion = Object.keys(expressions).reduce((a, b) => (expressions as any)[a] > (expressions as any)[b] ? a : b);
       setDetectedEmotion(dominantEmotion);
        toast({
           title: "Analysis Complete!",
