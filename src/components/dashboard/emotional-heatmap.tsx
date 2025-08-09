@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
-import { collection, getDocs, DocumentData } from "firebase/firestore";
+import { collection, onSnapshot, DocumentData, QuerySnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Skeleton } from "../ui/skeleton";
 
@@ -15,14 +15,16 @@ interface Student extends DocumentData {
   emotion: string;
 }
 
-const emotions = ["Calm", "Neutral", "Stressed", "Anxious"];
-
 const getEmotionColor = (emotion: string) => {
-    switch (emotion) {
-        case "Calm": return "bg-green-500/80 hover:bg-green-500";
-        case "Neutral": return "bg-yellow-500/80 hover:bg-yellow-500";
-        case "Stressed": return "bg-red-500/80 hover:bg-red-500";
-        case "Anxious": return "bg-blue-500/80 hover:bg-blue-500";
+    switch (emotion?.toLowerCase()) {
+        case "calm": return "bg-green-500/80 hover:bg-green-500";
+        case "happy": return "bg-green-500/80 hover:bg-green-500";
+        case "neutral": return "bg-yellow-500/80 hover:bg-yellow-500";
+        case "stressed": return "bg-orange-500/80 hover:bg-orange-500";
+        case "anxious": return "bg-blue-500/80 hover:bg-blue-500";
+        case "sad": return "bg-purple-500/80 hover:bg-purple-500";
+        case "fear": return "bg-yellow-500/80 hover:bg-yellow-500";
+        case "angry": return "bg-red-500/80 hover:bg-red-500";
         default: return "bg-gray-500/80 hover:bg-gray-500";
     }
 }
@@ -32,28 +34,25 @@ export function EmotionalHeatmap() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const fetchStudents = async () => {
-            setLoading(true);
-            try {
-                const querySnapshot = await getDocs(collection(db, "students"));
-                const studentsData = querySnapshot.docs.map(doc => {
-                    const randomEmotion = emotions[Math.floor(Math.random() * emotions.length)];
-                    const data = doc.data();
-                    return {
-                        id: doc.id,
-                        name: `${data.firstName} ${data.lastName}`,
-                        emotion: randomEmotion,
-                    } as Student;
-                });
-                setStudents(studentsData);
-            } catch (error) {
-                console.error("Error fetching students:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
+        setLoading(true);
+        const unsubscribe = onSnapshot(collection(db, "students"), (querySnapshot: QuerySnapshot<DocumentData>) => {
+            const studentsData = querySnapshot.docs.map(doc => {
+                const data = doc.data();
+                return {
+                    id: doc.id,
+                    name: `${data.firstName} ${data.lastName}`,
+                    emotion: data.emotion || "Neutral", // Default to Neutral if not set
+                } as Student;
+            });
+            setStudents(studentsData);
+            setLoading(false);
+        }, (error) => {
+            console.error("Error fetching students with real-time updates:", error);
+            setLoading(false);
+        });
 
-        fetchStudents();
+        // Cleanup subscription on unmount
+        return () => unsubscribe();
     }, []);
 
     if (loading) {

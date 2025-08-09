@@ -8,9 +8,12 @@ import { Mic, Square, LoaderCircle, Send, AlertTriangle, Smile, Frown, Bot, Angr
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Textarea } from '../ui/textarea';
+import { useAuth } from '@/hooks/use-auth';
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 type RecordingStatus = "inactive" | "recording" | "stopped";
-type Sentiment = "Happy" | "Sad" | "Fear" | "Angry" | "Neutral" | null;
+type Sentiment = "Happy" | "Sad" | "Fear" | "Angry" | "Neutral" | "Calm" | null;
 
 const emotionMap: { [key: string]: { emoji: React.ReactNode, text: string } } = {
   Happy: { emoji: <Smile className="w-5 h-5 text-green-500" />, text: 'Happy' },
@@ -18,6 +21,7 @@ const emotionMap: { [key: string]: { emoji: React.ReactNode, text: string } } = 
   Fear: { emoji: <Bot className="w-5 h-5 text-yellow-500" />, text: 'Fear' },
   Angry: { emoji: <Angry className="w-5 h-5 text-red-500" />, text: 'Angry' },
   Neutral: { emoji: <Smile className="w-5 h-5 text-gray-500" />, text: 'Neutral' },
+  Calm: { emoji: <Smile className="w-5 h-5 text-green-500" />, text: 'Calm' },
 };
 
 
@@ -29,6 +33,7 @@ export default function VoiceJournalCard() {
     const [hasPermission, setHasPermission] = useState<boolean | null>(null);
     const recognitionRef = useRef<SpeechRecognition | null>(null);
     const { toast } = useToast();
+    const { user } = useAuth();
 
     useEffect(() => {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -125,23 +130,40 @@ export default function VoiceJournalCard() {
     };
     
     // Dummy sentiment analysis
-    const handleAnalysis = () => {
-        if (!transcript.trim()) return;
+    const handleAnalysis = async () => {
+        if (!transcript.trim() || !user) return;
         setIsLoading(true);
+
         // This is a placeholder for a more complex client-side sentiment analysis
-        setTimeout(() => {
-            const words = transcript.toLowerCase().split(/\s+/);
-            if (words.includes('happy') || words.includes('great')) setSentiment("Happy");
-            else if (words.includes('sad') || words.includes('bad')) setSentiment("Sad");
-            else if (words.includes('angry') || words.includes('frustrated')) setSentiment("Angry");
-            else if (words.includes('scared') || words.includes('anxious')) setSentiment("Fear");
-            else setSentiment("Neutral");
-            setIsLoading(false);
+        let detectedSentiment: Sentiment = "Neutral";
+        const words = transcript.toLowerCase().split(/\s+/);
+        if (words.includes('happy') || words.includes('great')) detectedSentiment = "Happy";
+        else if (words.includes('sad') || words.includes('bad')) detectedSentiment = "Sad";
+        else if (words.includes('angry') || words.includes('frustrated')) detectedSentiment = "Angry";
+        else if (words.includes('scared') || words.includes('anxious')) detectedSentiment = "Anxious";
+        else if (words.includes('calm') || words.includes('peaceful')) detectedSentiment = "Calm";
+        
+        setSentiment(detectedSentiment);
+        
+        try {
+            const studentRef = doc(db, "students", user.uid);
+            await updateDoc(studentRef, {
+                emotion: detectedSentiment
+            });
             toast({
-                title: "Analysis Complete",
-                description: "Sentiment has been analyzed from your transcript."
+                title: "Analysis Complete & Saved",
+                description: `Your emotion (${detectedSentiment}) has been saved to your profile.`
             })
-        }, 1000);
+        } catch (error) {
+            console.error("Error updating student emotion:", error);
+            toast({
+                title: "Save Error",
+                description: "Could not save your emotion. Please try again.",
+                variant: "destructive"
+            });
+        } finally {
+            setIsLoading(false);
+        }
     }
 
 
@@ -152,7 +174,7 @@ export default function VoiceJournalCard() {
                     <Mic className="w-5 h-5 text-primary" />
                     Voice Journal
                 </CardTitle>
-                <CardDescription>Record your thoughts using your voice and get instant feedback.</CardDescription>
+                <CardDescription>Record your thoughts and have your mood saved to your profile.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 {hasPermission === false && (
@@ -185,7 +207,7 @@ export default function VoiceJournalCard() {
                             className="bg-background/70"
                         />
                         <Button onClick={handleAnalysis} disabled={isLoading || !transcript.trim()} className="w-full">
-                            {isLoading ? <LoaderCircle className="animate-spin" /> : <><BrainCircuit className="mr-2" /> Analyze Sentiment</>}
+                            {isLoading ? <LoaderCircle className="animate-spin" /> : <><BrainCircuit className="mr-2" /> Analyze & Save Emotion</>}
                         </Button>
                     </div>
                 )}
