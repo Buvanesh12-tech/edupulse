@@ -15,6 +15,7 @@ import { EmotionStatusCard } from "./emotion-status-card";
 import { AcademicPerformanceChart } from "./academic-performance-chart";
 import { Chatbot } from "../chatbot";
 import Link from "next/link";
+import { MentorChat } from "./mentor-chat";
 
 export function StudentDashboard() {
   const { user, userData, loading } = useAuth();
@@ -120,6 +121,7 @@ export function StudentDashboard() {
 
         {/* Middle Column */}
         <div className="lg:col-span-2 space-y-8">
+            <MentorChat />
             <AcademicPerformanceChart />
             <WeeklyTrendsChart />
         </div>
