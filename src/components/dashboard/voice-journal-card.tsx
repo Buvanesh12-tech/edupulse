@@ -59,6 +59,7 @@ export default function VoiceJournalCard() {
     }, [toast]);
 
     useEffect(() => {
+        // Automatically request permission on component mount
         getMicrophonePermission();
     }, [getMicrophonePermission]);
 
