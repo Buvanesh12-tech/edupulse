@@ -15,7 +15,7 @@ const analyzeVoiceNotePrompt = ai.definePrompt({
     name: 'analyzeVoiceNotePrompt',
     input: { schema: z.object({ transcript: z.string() }) },
     output: { schema: AnalyzeVoiceNoteOutputSchema.pick({ sentiment: true }) },
-    model: googleAI.model('gemini-1.5-flash-latest'),
+    model: googleAI.model('gemini-pro'),
     prompt: `Analyze the sentiment of the following text and classify it as "Happy", "Sad", "Fear", or "Angry".
     
     Text: "{{transcript}}"
@@ -33,7 +33,7 @@ export const analyzeVoiceNoteFlow = ai.defineFlow(
   async (input) => {
     // 1. Transcribe the audio
     const { text: transcript } = await ai.generate({
-        model: googleAI.model('gemini-1.5-flash-latest'),
+        model: googleAI.model('gemini-pro'),
         prompt: [
             { text: 'Transcribe the following audio recording.' },
             { media: { url: input.audioDataUri } },
