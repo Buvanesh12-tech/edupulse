@@ -35,7 +35,7 @@ export default function LandingPage() {
       <main className="flex-1">
         <section className="w-full py-20 md:py-32 lg:py-40">
           <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-1 lg:gap-x-12 xl:grid-cols-2">
+            <div className="grid gap-6 lg:grid-cols-1 lg:gap-x-12">
               <div className="flex flex-col justify-center space-y-6">
                 <motion.div
                   initial={{ scale: 0.5, opacity: 0 }}
@@ -69,29 +69,13 @@ export default function LandingPage() {
                   </Button>
                 </motion.div>
               </div>
-              <motion.div
-                className="mx-auto aspect-video overflow-hidden rounded-2xl sm:w-full lg:order-last"
-                variants={fadeIn}
-                initial="hidden"
-                animate="visible"
-                transition={{ delay: 1.2 }}
-              >
-              <Image
-                src="https://firebasestorage.googleapis.com/v0/b/firebase-studio-demos.appspot.com/o/projects%2Fstudio-edupulse%2F12534f3b8908f51a37c3858c892b1b3b.png?alt=media&token=48028a49-99e5-4a58-8684-2a138031d24c"
-                width="600"
-                height="400"
-                alt="Hero image showing a student using EduPulse on a laptop in a classroom with a teacher."
-                data-ai-hint="student classroom"
-                className="object-cover object-center w-full h-full"
-              />
-              </motion.div>
             </div>
           </div>
         </section>
 
         <section id="about" className="w-full py-12 md:py-24 lg:py-32 bg-background/50">
           <div className="container px-4 md:px-6">
-            <div className="grid gap-10 lg:grid-cols-2 lg:gap-x-16">
+            <div className="grid gap-10 lg:grid-cols-1 lg:gap-x-16">
               <motion.div 
                 variants={fadeIn}
                 initial="hidden"
@@ -128,23 +112,6 @@ export default function LandingPage() {
                     </li>
                 </ul>
               </motion.div>
-               <motion.div 
-                className="flex items-center justify-center"
-                variants={fadeIn}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.5 }}
-                transition={{ delay: 0.2 }}
-               >
-                  <Image
-                    src="https://placehold.co/600x400.png"
-                    width="600"
-                    height="400"
-                    alt="An illustration showing data charts and a smiling student face, representing positive outcomes."
-                    data-ai-hint="data charts"
-                    className="mx-auto aspect-video overflow-hidden rounded-2xl object-cover object-center"
-                  />
-               </motion.div>
             </div>
           </div>
         </section>
