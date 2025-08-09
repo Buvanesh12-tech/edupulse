@@ -3,11 +3,12 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { AlertCircle, Calendar, HeartHandshake, AreaChart, FileText, MessageSquare } from "lucide-react";
+import { AlertCircle, Calendar, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import StudentsTable from "@/components/students-table";
 import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CommunicationPanel } from "@/components/communication-panel";
 
 const featureCards = [
     { title: "At-risk Students", value: "5", icon: AlertCircle, href: "#", className: "bg-red-500/10 border-red-500/20 text-red-400" },
@@ -75,18 +76,7 @@ export default function MentorDashboardPage() {
             </main>
 
             <footer className="mt-12">
-                 <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
-                    <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-4">
-                        <div>
-                           <h3 className="text-lg font-semibold">Use these insights to guide, support, and uplift your students.</h3>
-                           <p className="text-muted-foreground">Your mentorship makes a difference in their academic and emotional journey.</p>
-                        </div>
-                        <Button>
-                            <Calendar className="mr-2 h-4 w-4" />
-                            Schedule Check-in Meeting
-                        </Button>
-                    </CardContent>
-                </Card>
+                 <CommunicationPanel />
             </footer>
 
         </div>
