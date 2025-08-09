@@ -1,5 +1,5 @@
-import LandingPage from '@/components/landing-page';
+import { AuroraHero } from '@/components/aurora-hero';
 
 export default function Home() {
-  return <LandingPage />;
+  return <AuroraHero />;
 }
