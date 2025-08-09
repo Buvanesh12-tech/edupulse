@@ -1,23 +1,25 @@
 
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import * as faceapi from 'face-api.js';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Video, LoaderCircle, AlertTriangle, Camera, Smile, Meh, Frown, Angry } from "lucide-react";
+import { Video, LoaderCircle, Camera, Smile, Meh, Frown, Angry, Mic, Square, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const MODEL_URL = '/models';
 
 export default function ImageCheckInCard() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const [modelsLoaded, setModelsLoaded] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [detectedEmotion, setDetectedEmotion] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isLoadingModels, setIsLoadingModels] = useState(true);
+  const [recordingStatus, setRecordingStatus] = useState<"inactive" | "recording" | "recorded">("inactive");
+  const [recordedVideoUrl, setRecordedVideoUrl] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -31,6 +33,7 @@ export default function ImageCheckInCard() {
         setModelsLoaded(true);
       } catch (error) {
         console.error("Model loading failed:", error);
+        toast({ title: "Error", description: "AI models failed to load.", variant: "destructive" });
         setModelsLoaded(false);
       } finally {
         setIsLoadingModels(false);
@@ -39,37 +42,86 @@ export default function ImageCheckInCard() {
     loadModels();
   }, [toast]);
   
-  useEffect(() => {
-    const getCameraPermission = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({video: true});
-        setHasCameraPermission(true);
-
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
+  const getCameraPermission = useCallback(async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({video: true});
+      setHasCameraPermission(true);
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
       }
-    };
+      return stream;
+    } catch (error) {
+      console.error('Error accessing camera:', error);
+      setHasCameraPermission(false);
+      return null;
+    }
+  }, []);
 
+  useEffect(() => {
     getCameraPermission();
     
-    // Cleanup camera stream on unmount
     return () => {
       if (videoRef.current && videoRef.current.srcObject) {
         const stream = videoRef.current.srcObject as MediaStream;
         stream.getTracks().forEach(track => track.stop());
       }
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording") {
+        mediaRecorderRef.current.stop();
+      }
     }
-  }, []);
+  }, [getCameraPermission]);
+
+  const startRecording = async () => {
+    const stream = await getCameraPermission();
+    if (!stream || !videoRef.current) return;
+    
+    // Ensure the video element is playing the live stream
+    videoRef.current.srcObject = stream;
+    videoRef.current.play();
+
+    setRecordedVideoUrl(null);
+    setDetectedEmotion(null);
+    setRecordingStatus("recording");
+
+    const recorder = new MediaRecorder(stream);
+    mediaRecorderRef.current = recorder;
+    const chunks: Blob[] = [];
+    
+    recorder.ondataavailable = (event) => {
+      chunks.push(event.data);
+    };
+
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      setRecordedVideoUrl(url);
+      setRecordingStatus("recorded");
+    };
+
+    recorder.start();
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording") {
+      mediaRecorderRef.current.stop();
+    }
+  };
+
 
   const handleAnalyzeEmotion = async () => {
-    if (!videoRef.current || !modelsLoaded || !hasCameraPermission) return;
+    if (!videoRef.current || !modelsLoaded || recordingStatus !== 'recorded') return;
     
     setIsAnalyzing(true);
     setDetectedEmotion(null);
+
+    // Ensure the recorded video is what's being analyzed
+    if(recordedVideoUrl && videoRef.current.src !== recordedVideoUrl) {
+        videoRef.current.src = recordedVideoUrl;
+        await videoRef.current.play();
+    }
+
+    // Give it a moment to load and play
+    await new Promise(res => setTimeout(res, 500));
 
     try {
         const detections = await faceapi.detectSingleFace(videoRef.current, new faceapi.TinyFaceDetectorOptions()).withFaceExpressions();
@@ -89,7 +141,7 @@ export default function ImageCheckInCard() {
         console.error("Emotion analysis failed:", error);
         toast({
             title: "Analysis Failed",
-            description: "Could not analyze the emotion from the camera feed.",
+            description: "Could not analyze the emotion from the video.",
             variant: "destructive"
         });
     } finally {
@@ -113,9 +165,9 @@ export default function ImageCheckInCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Video className="w-5 h-5 text-primary" />
-          Camera Check-In
+          Video Check-In
         </CardTitle>
-        <CardDescription>Use your camera for a quick emotion check-in.</CardDescription>
+        <CardDescription>Record a short video and analyze your emotion.</CardDescription>
       </CardHeader>
 
       <CardContent className="flex flex-col items-center gap-4">
@@ -130,9 +182,11 @@ export default function ImageCheckInCard() {
             <video
               ref={videoRef}
               autoPlay
-              muted
+              muted={recordingStatus !== 'recorded'}
               playsInline
-              className={`w-full h-full object-cover ${hasCameraPermission !== true ? 'hidden' : ''}`}
+              className={`w-full h-full object-cover`}
+              src={recordedVideoUrl || undefined}
+              loop={recordingStatus === 'recorded'}
             />
             {hasCameraPermission !== true && (
                 <div className="text-center text-muted-foreground p-4">
@@ -142,14 +196,28 @@ export default function ImageCheckInCard() {
             )}
         </div>
         
-        <Button onClick={handleAnalyzeEmotion} disabled={isAnalyzing || !modelsLoaded || hasCameraPermission !== true} className="w-full">
-            {isAnalyzing ? (
-                <>
+        <div className="w-full grid grid-cols-2 gap-4">
+            {recordingStatus !== 'recording' ? (
+                <Button onClick={startRecording} disabled={isAnalyzing || !modelsLoaded || hasCameraPermission !== true}>
+                    <Mic className="mr-2"/>
+                    Start Recording
+                </Button>
+            ) : (
+                <Button onClick={stopRecording} variant="destructive">
+                    <Square className="mr-2"/>
+                    Stop Recording
+                </Button>
+            )}
+
+            <Button onClick={handleAnalyzeEmotion} disabled={isAnalyzing || recordingStatus !== 'recorded' || !modelsLoaded}>
+                {isAnalyzing ? (
                     <LoaderCircle className="animate-spin mr-2" />
-                    Analyzing...
-                </>
-            ) : "Analyze Emotion"}
-        </Button>
+                ) : (
+                    <Play className="mr-2"/>
+                )}
+                Analyze Emotion
+            </Button>
+        </div>
        
         {detectedEmotion && (
             <div className="w-full pt-4 border-t border-border/20 flex items-center justify-center gap-2">
