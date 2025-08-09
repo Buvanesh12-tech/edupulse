@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "../ui/skeleton";
 import React, { useState } from "react";
-import { textToSpeech } from "@/ai/flows/text-to-speech";
+import { useToast } from "@/hooks/use-toast";
 import { Volume2, BookOpen, UserCheck, BarChart3, CalendarClock, Wind, BrainCircuit, LoaderCircle, Calendar } from "lucide-react";
 import { QuickStatCard } from "./quick-stat-card";
 import { EmotionStatusCard } from "./emotion-status-card";
@@ -19,13 +19,28 @@ import { ImageCheckInCard } from "./image-check-in-card";
 
 export function StudentDashboard() {
   const { user, userData, loading } = useAuth();
-  const [audioSrc, setAudioSrc] = useState<string | null>(null);
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const { toast } = useToast();
     
   const displayName = userData?.firstName ? `${userData.firstName}` : 'Student';
   const displayInitials = userData?.firstName ? userData.firstName.charAt(0) : 'S';
 
-  const handleBreathingExercise = async () => {
+  const handleBreathingExercise = () => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      toast({
+        title: "Feature Not Supported",
+        description: "Your browser does not support the Web Speech API.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+    
     const textToRead = `
       Let's begin. Find a comfortable position.
       Breathe in deeply through your nose for four counts. One, two, three, four.
@@ -33,17 +48,20 @@ export function StudentDashboard() {
       Exhale slowly through your mouth for eight counts. One, two, three, four, five, six, seven, eight.
       Repeat this cycle four times. You are doing great.
     `;
-    setIsGenerating(true);
-    setAudioSrc(null);
-    try {
-      const result = await textToSpeech(textToRead);
-      setAudioSrc(result.media);
-    } catch (error) {
-      console.error("Failed to generate audio:", error);
-      // You could show a toast notification here
-    } finally {
-      setIsGenerating(false);
-    }
+    
+    const utterance = new SpeechSynthesisUtterance(textToRead);
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => {
+        setIsSpeaking(false);
+        toast({
+            title: "Speech Error",
+            description: "Could not play the guided exercise.",
+            variant: "destructive"
+        })
+    };
+
+    window.speechSynthesis.speak(utterance);
   };
 
 
@@ -90,18 +108,13 @@ export function StudentDashboard() {
                             <Wind className="w-6 h-6 text-blue-400" />
                             <div>
                                 <p className="font-semibold">Breathing Exercise</p>
-                                <p className="text-sm text-muted-foreground">5 min</p>
+                                <p className="text-sm text-muted-foreground">Audio Guide</p>
                             </div>
                         </div>
-                        <Button size="sm" onClick={handleBreathingExercise} disabled={isGenerating}>
-                            {isGenerating ? <LoaderCircle className="animate-spin"/> : 'Start'}
+                        <Button size="sm" onClick={handleBreathingExercise}>
+                           {isSpeaking ? 'Stop' : 'Start'}
                         </Button>
                     </div>
-                    {audioSrc && (
-                        <audio controls autoPlay src={audioSrc} className="w-full">
-                            Your browser does not support the audio element.
-                        </audio>
-                    )}
                     <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
                         <div className="flex items-center gap-3">
                             <Calendar className="w-6 h-6 text-purple-400" />
