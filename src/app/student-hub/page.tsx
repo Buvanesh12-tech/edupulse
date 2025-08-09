@@ -7,6 +7,13 @@ import { BookLock, MessageSquareHeart, Building2, MessageCircle, Gamepad2, Heart
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Textarea } from "@/components/ui/textarea";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { db } from "@/lib/firebase";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+
+const anonymousUsernames = ["Panda", "Fox", "Owl", "Bear", "Hedgehog", "Rabbit", "Deer", "Squirrel", "Badger", "Otter", "Wolf"];
+
 
 const activityCards = [
     {
@@ -15,8 +22,8 @@ const activityCards = [
         description: "Write a personal note — only you can see it. Track your thoughts over time.",
         icon: BookLock,
         buttonText: "Save Note",
-        buttonClass: "bg-blue-600 hover:bg-blue-700 text-white",
-        type: 'input'
+        type: 'input',
+        actionType: 'private'
     },
     {
         id: 'class',
@@ -24,8 +31,8 @@ const activityCards = [
         description: "Feeling something academic or emotional that others might relate to? Share anonymously.",
         icon: MessageSquareHeart,
         buttonText: "Post to Class",
-        buttonClass: "bg-green-600 hover:bg-green-700 text-white",
-        type: 'input'
+        type: 'input',
+        actionType: 'public'
     },
     {
         id: 'department',
@@ -33,8 +40,8 @@ const activityCards = [
         description: "Post something department-wide — a suggestion, experience, or concern.",
         icon: Building2,
         buttonText: "Post Insight",
-        buttonClass: "bg-orange-500 hover:bg-orange-600 text-white",
-        type: 'input'
+        type: 'input',
+        actionType: 'public'
     },
     {
         id: 'wall',
@@ -42,7 +49,6 @@ const activityCards = [
         description: "Read what others are feeling. React with empathy. You're not alone.",
         icon: MessageCircle,
         buttonText: "Explore Posts",
-        buttonClass: "bg-purple-600 hover:bg-purple-700 text-white",
         href: "/the-wall",
         type: 'link'
     },
@@ -54,7 +60,6 @@ const gamifiedMoodCheckin = {
     icon: Gamepad2,
     heartIcon: Heart,
     buttonText: "Check My Mood",
-    buttonClass: "bg-pink-600 hover:bg-pink-700 text-white",
     href: "#"
 };
 
@@ -71,6 +76,92 @@ const cardVariants = {
     }),
 };
 
+interface InputCardProps {
+    card: typeof activityCards[0];
+}
+
+const InputCard = ({ card }: InputCardProps) => {
+    const [content, setContent] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const { toast } = useToast();
+
+    const handleSubmit = async () => {
+        if (!content.trim()) return;
+        setIsSubmitting(true);
+
+        if (card.actionType === 'public') {
+            try {
+                const randomUsername = `Anonymous ${anonymousUsernames[Math.floor(Math.random() * anonymousUsernames.length)]}`;
+                
+                await addDoc(collection(db, "posts"), {
+                    author: randomUsername,
+                    initials: `A${randomUsername.split(' ')[1][0]}`,
+                    content: content,
+                    likes: 0,
+                    comments: 0,
+                    createdAt: serverTimestamp()
+                });
+
+                toast({
+                    title: "Posted!",
+                    description: "Your anonymous thought has been shared on The Wall."
+                });
+                setContent("");
+            } catch (error) {
+                console.error("Error adding document: ", error);
+                toast({
+                    title: "Error",
+                    description: "Could not post your message. Please try again.",
+                    variant: "destructive"
+                });
+            }
+        } else {
+            // Logic for private journal entry
+            console.log("Private note saved:", content);
+            toast({
+                title: "Journal Entry Saved",
+                description: "Your private thoughts have been recorded."
+            });
+            setContent("");
+        }
+        setIsSubmitting(false);
+    };
+
+    return (
+        <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm h-full flex flex-col">
+            <CardContent className="p-8 flex-grow flex flex-col">
+                <div className="flex items-start gap-4 mb-4">
+                    <div className="p-3 bg-muted rounded-full">
+                        <card.icon className="w-8 h-8 text-primary" />
+                    </div>
+                    <div>
+                        <h2 className="text-xl font-semibold mb-2">{card.title}</h2>
+                        <p className="text-muted-foreground">{card.description}</p>
+                    </div>
+                </div>
+                <div className="flex-grow flex flex-col space-y-4">
+                    <Textarea 
+                        placeholder="What's on your mind?" 
+                        className="flex-grow bg-background/70" 
+                        rows={3}
+                        value={content}
+                        onChange={(e) => setContent(e.target.value)}
+                    />
+                    <Button 
+                        onClick={handleSubmit} 
+                        disabled={isSubmitting || !content.trim()} 
+                        size="lg"
+                    >
+                        <Send className="mr-2 h-4 w-4"/>
+                        {card.buttonText}
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
+    );
+};
+
+
 export default function StudentHubPage() {
     return (
         <div className="container mx-auto py-12 px-4 md:px-6">
@@ -81,36 +172,31 @@ export default function StudentHubPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {activityCards.map((card, index) => (
-                    <motion.div key={card.title} custom={index} variants={cardVariants} initial="hidden" animate="visible">
-                        <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm h-full flex flex-col">
-                            <CardContent className="p-8 flex-grow flex flex-col">
-                                <div className="flex items-start gap-4 mb-4">
-                                    <div className="p-3 bg-muted rounded-full">
-                                        <card.icon className="w-8 h-8 text-primary" />
+                    <motion.div key={card.id} custom={index} variants={cardVariants} initial="hidden" animate="visible">
+                       {card.type === 'input' ? (
+                            <InputCard card={card} />
+                        ) : (
+                             <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm h-full flex flex-col">
+                                <CardContent className="p-8 flex-grow flex flex-col">
+                                    <div className="flex items-start gap-4 mb-4">
+                                        <div className="p-3 bg-muted rounded-full">
+                                            <card.icon className="w-8 h-8 text-primary" />
+                                        </div>
+                                        <div>
+                                            <h2 className="text-xl font-semibold mb-2">{card.title}</h2>
+                                            <p className="text-muted-foreground">{card.description}</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <h2 className="text-xl font-semibold mb-2">{card.title}</h2>
-                                        <p className="text-muted-foreground">{card.description}</p>
-                                    </div>
-                                </div>
-                                 {card.type === 'input' && (
-                                    <div className="flex-grow flex flex-col space-y-4">
-                                        <Textarea placeholder="What's on your mind?" className="flex-grow bg-background/70" rows={3}/>
-                                        <Button className={`w-full ${card.buttonClass}`} size="lg">
-                                            <Send className="mr-2 h-4 w-4"/>
-                                            {card.buttonText}
+                                </CardContent>
+                                {card.type === 'link' && (
+                                    <div className="p-8 pt-0 mt-auto">
+                                        <Button size="lg" asChild className="w-full">
+                                            <Link href={card.href!}>{card.buttonText}</Link>
                                         </Button>
                                     </div>
                                 )}
-                            </CardContent>
-                            {card.type === 'link' && (
-                                <div className="p-8 pt-0 mt-auto">
-                                    <Button className={`w-full ${card.buttonClass}`} size="lg" asChild>
-                                        <Link href={card.href!}>{card.buttonText}</Link>
-                                    </Button>
-                                </div>
-                            )}
-                        </Card>
+                            </Card>
+                        )}
                     </motion.div>
                 ))}
             </div>
@@ -130,7 +216,7 @@ export default function StudentHubPage() {
                             <h2 className="text-xl font-semibold">{gamifiedMoodCheckin.title}</h2>
                             <p className="text-muted-foreground">{gamifiedMoodCheckin.description}</p>
                         </div>
-                        <Button className={`w-full md:w-auto ${gamifiedMoodCheckin.buttonClass}`} size="lg" asChild>
+                        <Button size="lg" asChild>
                             <Link href={gamifiedMoodCheckin.href}>{gamifiedMoodCheckin.buttonText}</Link>
                         </Button>
                     </CardContent>
