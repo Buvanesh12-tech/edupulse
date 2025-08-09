@@ -5,12 +5,12 @@ import React, { useRef, useState, useEffect } from "react";
 import * as faceapi from "face-api.js";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Video, Smile, LoaderCircle, AlertTriangle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function ImageCheckInCard() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const [isModelLoaded, setIsModelLoaded] = useState(false);
   const [detectedEmotion, setDetectedEmotion] = useState<string | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -61,9 +61,10 @@ export default function ImageCheckInCard() {
     }
   }, []);
 
-  const analyzeEmotion = async () => {
-    if (!videoRef.current || !isModelLoaded || !videoRef.current.srcObject) return;
+  const handleAnalyzeEmotion = async () => {
+    if (!videoRef.current || !isModelLoaded || !videoRef.current.srcObject || isAnalyzing) return;
     setIsAnalyzing(true);
+    setDetectedEmotion(null);
     
     try {
         const detection = await faceapi
@@ -86,19 +87,6 @@ export default function ImageCheckInCard() {
     }
     setIsAnalyzing(false);
   };
-  
-  useEffect(() => {
-    if (isModelLoaded && hasCameraPermission) {
-        intervalRef.current = setInterval(analyzeEmotion, 3000); // Analyze every 3 seconds
-    }
-    
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isModelLoaded, hasCameraPermission]);
 
   return (
     <Card className="rounded-2xl shadow-lg border-border/20 bg-card/50 backdrop-blur-sm">
@@ -107,7 +95,7 @@ export default function ImageCheckInCard() {
           <Video className="w-5 h-5 text-primary" />
           Live Check-In
         </CardTitle>
-        <CardDescription>The camera is analyzing your expression in real-time.</CardDescription>
+        <CardDescription>Use your camera to get an instant emotion reading.</CardDescription>
       </CardHeader>
 
       <CardContent className="flex flex-col items-center gap-4">
@@ -130,9 +118,13 @@ export default function ImageCheckInCard() {
             </Alert>
         )}
 
+        <Button onClick={handleAnalyzeEmotion} disabled={!isModelLoaded || !hasCameraPermission || isAnalyzing} className="w-full">
+            {isAnalyzing ? <LoaderCircle className="animate-spin" /> : 'Analyze Emotion'}
+        </Button>
+
         <div className="flex items-center gap-2 mt-2 text-lg font-semibold capitalize h-8">
-            {isAnalyzing && !detectedEmotion ? (
-                <LoaderCircle className="w-6 h-6 animate-spin text-muted-foreground" />
+            {isAnalyzing ? (
+                <span className="text-sm text-muted-foreground">Analyzing...</span>
             ) : detectedEmotion ? (
                 <>
                     <Smile className="w-6 h-6 text-yellow-400" />
@@ -140,7 +132,7 @@ export default function ImageCheckInCard() {
                 </>
             ) : (
                 <span className="text-sm text-muted-foreground">
-                    {!isModelLoaded ? "Loading models..." : "Waiting for analysis..."}
+                    {!isModelLoaded ? "Loading models..." : "Click button to analyze."}
                 </span>
             )}
         </div>
