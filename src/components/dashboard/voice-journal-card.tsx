@@ -4,14 +4,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Mic, Square, LoaderCircle, Send, AlertTriangle, Smile, Meh, Frown, Timer } from 'lucide-react';
+import { Mic, Square, LoaderCircle, Send, AlertTriangle, Smile, Frown, Bot, Angry, Timer } from 'lucide-react';
 import { analyzeVoiceNote } from '@/ai/flows/analyze-voice-note-flow';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from '../ui/progress';
 
 type RecordingStatus = "inactive" | "recording" | "stopped";
-type Sentiment = "Positive" | "Negative" | "Neutral" | null;
+type Sentiment = "Happy" | "Sad" | "Fear" | "Angry" | null;
 const RECORDING_DURATION = 60000; // 60 seconds
 
 export default function VoiceJournalCard() {
@@ -136,9 +136,10 @@ export default function VoiceJournalCard() {
     };
 
     const sentimentIcons: Record<NonNullable<Sentiment>, React.ReactNode> = {
-        Positive: <Smile className="w-5 h-5 text-green-500" />,
-        Neutral: <Meh className="w-5 h-5 text-yellow-500" />,
-        Negative: <Frown className="w-5 h-5 text-red-500" />,
+        Happy: <Smile className="w-5 h-5 text-green-500" />,
+        Sad: <Frown className="w-5 h-5 text-blue-500" />,
+        Fear: <Bot className="w-5 h-5 text-yellow-500" />,
+        Angry: <Angry className="w-5 h-5 text-red-500" />,
     };
 
     const progressValue = ((RECORDING_DURATION / 1000 - timeLeft) / (RECORDING_DURATION / 1000)) * 100;

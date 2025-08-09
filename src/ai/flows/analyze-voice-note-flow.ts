@@ -16,7 +16,7 @@ const analyzeVoiceNotePrompt = ai.definePrompt({
     input: { schema: z.object({ transcript: z.string() }) },
     output: { schema: AnalyzeVoiceNoteOutputSchema.pick({ sentiment: true }) },
     model: googleAI.model('gemini-1.5-flash-latest'),
-    prompt: `Analyze the sentiment of the following text and classify it as "Positive", "Negative", or "Neutral".
+    prompt: `Analyze the sentiment of the following text and classify it as "Happy", "Sad", "Fear", or "Angry".
     
     Text: "{{transcript}}"
     

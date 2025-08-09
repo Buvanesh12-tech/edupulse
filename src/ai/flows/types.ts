@@ -51,6 +51,6 @@ export type AnalyzeVoiceNoteInput = z.infer<typeof AnalyzeVoiceNoteInputSchema>;
 // Define the output schema for the voice note analysis flow
 export const AnalyzeVoiceNoteOutputSchema = z.object({
   transcript: z.string().describe('The transcribed text from the audio.'),
-  sentiment: z.enum(['Positive', 'Negative', 'Neutral']).describe('The overall sentiment of the transcribed text.'),
+  sentiment: z.enum(['Happy', 'Sad', 'Fear', 'Angry']).describe('The overall sentiment of the transcribed text.'),
 });
 export type AnalyzeVoiceNoteOutput = z.infer<typeof AnalyzeVoiceNoteOutputSchema>;
